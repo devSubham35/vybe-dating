@@ -33,7 +33,7 @@ export function Report({ target, done }: { target: string; done: boolean }) {
       </Button>
     </Feedback>
   ) : (
-    <div className="narrow">
+    <div className="stack w-full">
       <Screen title="Report profile" mascot="quiz">
         <p>Choose a reason. Only our moderation team can see your report.</p>
         <SubmitForm

@@ -20,7 +20,6 @@ Each entry maps the supplied design inventory to a running application URL. Sign
 
 | Design             | App path                                                  |
 | ------------------ | --------------------------------------------------------- |
-| Welcome            | [/welcome](http://localhost:3000/welcome)                 |
 | Login              | [/login](http://localhost:3000/login)                     |
 | Signup             | [/register](http://localhost:3000/register)               |
 | Email verification | [/verify](http://localhost:3000/verify)                   |
@@ -67,9 +66,7 @@ Each entry maps the supplied design inventory to a running application URL. Sign
 | Photos                | [/profile/photos](http://localhost:3000/profile/photos)                 |
 | Edit interests        | [/profile/edit-interests](http://localhost:3000/profile/edit-interests) |
 | Settings              | [/settings](http://localhost:3000/settings)                             |
-| Account               | [/settings/account](http://localhost:3000/settings/account)             |
 | Preferences           | [/settings/prefs](http://localhost:3000/settings/prefs)                 |
-| Privacy               | [/settings/privacy](http://localhost:3000/settings/privacy)             |
 | Notifications         | [/settings/alerts](http://localhost:3000/settings/alerts)               |
 | Security              | [/settings/security](http://localhost:3000/settings/security)           |
 | Blocked               | [/settings/blocked](http://localhost:3000/settings/blocked)             |

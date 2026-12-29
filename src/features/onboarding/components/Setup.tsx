@@ -571,7 +571,7 @@ export function Setup(props: SetupProps) {
     "",
   ];
   return (
-    <section className="narrow">
+    <section className="stack w-full">
       {!editing && (
         <>
           <div className="row justify-between">

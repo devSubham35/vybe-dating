@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { dashboardViewer } from "@/lib/demo/viewer";
 import { ArrowLeft, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { Theme } from "@/components/shared/Theme";
 import Link from "next/link";
@@ -163,13 +165,20 @@ function CodeScreen({ mode }: { mode: keyof typeof codeScreens }) {
   );
 }
 
-export function Auth({
+export async function Auth({
   mode,
   selectedPlan,
 }: {
   mode: Mode;
   selectedPlan?: string;
 }) {
+  if (
+    (mode === "forgot-password" ||
+      mode === "recovery" ||
+      mode === "reset-password") &&
+    (await dashboardViewer())
+  )
+    redirect("/settings/security");
   if (mode === "login" || mode === "register") {
     const login = mode === "login";
     return (

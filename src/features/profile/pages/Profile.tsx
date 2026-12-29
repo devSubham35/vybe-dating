@@ -50,16 +50,7 @@ export default function Profile() {
   }, [query.isSuccess]);
   const verification = !user.emailVerified && (
     <Button asChild variant="outline">
-      <Link
-        href="/verify"
-        onClick={() => {
-          try {
-            sessionStorage.setItem("verify", user.email);
-          } catch {
-            // The verification form also accepts manual email entry.
-          }
-        }}
-      >
+      <Link href="/settings/verify">
         <Mail /> Verify email
       </Link>
     </Button>

@@ -299,12 +299,11 @@ try {
   await page.goto("/settings/prefs");
   await checkReversibleEdit(page.getByRole("switch"));
   await checkReversibleEdit(interested("Man"));
-  for (const section of ["privacy", "alerts"]) {
+  for (const section of ["security", "alerts"]) {
     await page.goto("/settings/" + section);
     await checkReversibleEdit(page.getByRole("switch").first());
   }
   for (const [path, name] of [
-    ["settings/account", "phone"],
     ["profile/edit", "bio"],
   ]) {
     await page.goto("/" + path);

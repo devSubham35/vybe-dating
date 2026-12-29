@@ -1,4 +1,5 @@
-import { Detail } from "@/features/settings/pages/Detail";
+﻿import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <Detail section="delete" />;
+  redirect("/settings/security");
 }

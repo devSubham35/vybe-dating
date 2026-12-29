@@ -5,7 +5,6 @@ import { Screen } from "@/components/shared/Screen";
 import { Results, Pager } from "@/components/shared/Results";
 import { useMatches } from "@/features/matches/hooks/useMatches";
 import Link from "next/link";
-import { SquarePen } from "lucide-react";
 function unread(matchId: string, id?: string | null) {
   if (!id) return false;
   try {
@@ -26,9 +25,6 @@ export function Conversations({ active }: { active?: string }) {
     query = useMatches(page, true);
   return (
     <div className="stack min-w-0">
-      <Link className="row text-sm font-semibold" href="/matches">
-        <SquarePen size={18} /> Start a conversation
-      </Link>
       <Results query={query} layout="inbox">
         {(rows) => (
           <>

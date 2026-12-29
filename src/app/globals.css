@@ -127,47 +127,6 @@
     content: ".";
     color: #d4ff45;
   }
-  .welcome {
-    isolation: isolate;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 100svh;
-    padding: 6vh 6vw;
-    gap: 6rem;
-    background: #080808;
-  }
-  .welcome:before {
-    content: "";
-    position: absolute;
-    inset: 0 0 14%;
-    z-index: -1;
-    background:
-      linear-gradient(0deg, #080808, transparent 75%),
-      linear-gradient(90deg, #0008, transparent 72%),
-      url("/assets/portraits.png") right top / max(200vw, 172svh) auto no-repeat;
-  }
-  .welcome h1 {
-    font-size: clamp(2.9rem, 6.6vw, 4.55rem);
-    letter-spacing: -0.075em;
-    line-height: 1;
-  }
-  .welcome p {
-    color: white;
-    font-size: 1.05rem;
-  }
-  @media (max-width: 640px) {
-    .welcome {
-      padding: 4vh 6vw;
-    }
-    .welcome:before {
-      background-position:
-        center,
-        center,
-        calc(100% + (86svh - 100vw) / 2) top;
-    }
-  }
 }
 [data-slot="button"] {
   border-radius: 14px;
@@ -198,6 +157,12 @@ input[data-slot="input"]:is(:autofill, :-webkit-autofill) {
     animation: none !important;
   }
 }
+html:has(.info-page) {
+  scrollbar-gutter: stable;
+}
+.info-page {
+  --page-space: clamp(0.75rem, 10svh - 4rem, 3rem);
+}
 html.light {
   --color-background: #f6f7f2;
   --color-foreground: #131411;
@@ -218,16 +183,6 @@ html.light {
 .light .text-primary,
 .light [aria-current="page"] {
   color: #526700;
-}
-.welcome,
-.light .welcome .logo {
-  color: white;
-}
-.light .welcome .text-primary {
-  color: #d4ff45;
-}
-.light .welcome:before {
-  opacity: 0.86;
 }
 main,
 section,
@@ -301,12 +256,6 @@ a:hover {
   }
 }
 @media (max-width: 480px) {
-  .welcome h1 {
-    font-size: min(12vw, 3rem);
-  }
-  .welcome {
-    gap: 3rem;
-  }
   .logo {
     font-size: 1.75rem;
   }

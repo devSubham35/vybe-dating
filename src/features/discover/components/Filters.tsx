@@ -4,7 +4,15 @@ import { useTransition } from "react";
 import { useValidatedForm } from "@/hooks/useValidatedForm";
 import { filterForm } from "../schemas/controls";
 import Link from "next/link";
-import { Crown } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronRight,
+  Crown,
+  Mars,
+  NonBinary,
+  UsersRound,
+  Venus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -13,6 +21,12 @@ import { useProfile } from "@/features/profile/hooks/useProfile";
 
 import { useMembership } from "@/features/subscription/hooks/useSubscription";
 import { Pending } from "@/components/shared/Pending";
+const genderIcons = {
+  Everyone: UsersRound,
+  Woman: Venus,
+  Man: Mars,
+  "Non-binary": NonBinary,
+};
 type FilterProps = {
   params: URLSearchParams;
   apply: (filters: URLSearchParams) => void;
@@ -20,10 +34,22 @@ type FilterProps = {
 
 export function Filters(props: FilterProps) {
   const profile = useProfile();
-  if (profile.isPending) return <Pending layout="filters" />;
+  const membership = useMembership();
+  if (profile.isPending || membership.isPending)
+    return (
+      <div className="p-5">
+        <Pending layout="filters" />
+      </div>
+    );
   return (
     <FilterFields
       {...props}
+      paid={membership.data?.active}
+      defaults={[
+        profile.data?.minAge ?? 18,
+        profile.data?.maxAge ?? 45,
+        profile.data?.km ?? 50,
+      ]}
       savedInterest={profile.data?.preferredInterest ?? "Any"}
     />
   );
@@ -33,9 +59,13 @@ function FilterFields({
   params,
   apply,
   savedInterest,
-}: FilterProps & { savedInterest: string }) {
-  const membership = useMembership();
-  const paid = membership.data?.active;
+  defaults,
+  paid,
+}: FilterProps & {
+  savedInterest: string;
+  defaults: number[];
+  paid?: boolean;
+}) {
   const [navigating, startTransition] = useTransition();
   const { field, watch, setValue, error, handleSubmit } = useValidatedForm(
     filterForm,
@@ -56,9 +86,10 @@ function FilterFields({
       },
     },
   );
-  const { interest, gender, goal, online, verified } = watch();
+  const { interest, goal, online, verified } = watch();
   return (
     <SubmitForm
+      className="min-w-0 grid-cols-1 gap-5 pt-5 [&_input]:rounded-xl [&_[role=combobox]]:rounded-xl"
       pending={navigating}
       onSubmit={handleSubmit(
         ({ min, max, km, interest, gender, goal, online, verified }) => {
@@ -74,90 +105,121 @@ function FilterFields({
         },
       )}
     >
-      <div className="grid grid-cols-3 gap-2">
-        {(["min", "max", "km"] as const).map((k, i) => (
-          <label key={k} className="content-start max-[380px]:text-xs">
-            {["Min age", "Max age", "Radius (km)"][i]}
-            <Input
-              inputMode="numeric"
-              {...field(k, { deps: k === "min" ? ["max"] : [] })}
-              placeholder={["18", "45", "50"][i]}
-            />
-            {error(k)}
-          </label>
-        ))}
-      </div>
-      <div className="grid gap-2 text-sm font-medium">
-        Interest
-        <Combo
-          options={filterForm.shape.interest.options}
-          value={[interest]}
-          change={([v]) => setValue("interest", v as typeof interest)}
-          label="Interest"
-          searchPlaceholder="Search interests"
-        />
-      </div>
-      <div className="grid gap-2 text-sm font-medium">
-        Interested in
-        <Combo
-          label="Interested in"
-          searchPlaceholder="Search genders"
-          options={filterForm.shape.gender.options}
-          value={[gender]}
-          change={([v]) => setValue("gender", v as typeof gender)}
-        />
-      </div>
-      <label className="row">
-        <Switch
-          checked={online}
-          onCheckedChange={(v) => setValue("online", v)}
-        />
-        Online now
-      </label>
-      {membership.isPending ? (
-        <Pending layout="filters" />
-      ) : paid ? (
-        <>
+      <div className="grid min-w-0 gap-5 px-4 sm:px-6">
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-semibold">Interested in</legend>
+          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
+            {filterForm.shape.gender.options.map((option) => {
+              const Icon = genderIcons[option];
+              return (
+                <label
+                  key={option}
+                  className="relative flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border bg-secondary text-xs font-semibold hover:border-muted-foreground has-checked:border-accent-foreground has-checked:bg-primary/10 has-checked:text-accent-foreground has-focus-visible:outline-2 has-focus-visible:outline-ring min-[420px]:min-h-16 min-[420px]:flex-col sm:text-sm"
+                >
+                  <input
+                    type="radio"
+                    {...field("gender")}
+                    value={option}
+                    className="absolute inset-0 size-full cursor-pointer opacity-0"
+                  />
+                  <Icon aria-hidden className="size-4 sm:size-5" />
+                  {option}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2 sm:gap-3">
+          {(["min", "max", "km"] as const).map((k, i) => (
+            <label key={k} className="content-start max-[380px]:text-xs">
+              {["Min age", "Max age", "Distance (km)"][i]}
+              <Input
+                inputMode="numeric"
+                {...field(k, { deps: k === "min" ? ["max"] : [] })}
+                placeholder={String(defaults[i])}
+              />
+              {error(k)}
+            </label>
+          ))}
+        </div>
+        <div className={paid ? "grid gap-4 min-[480px]:grid-cols-2" : "grid"}>
           <div className="grid gap-2 text-sm font-medium">
-            Relationship goal
+            Interest
             <Combo
-              label="Relationship goal"
-              searchPlaceholder="Search relationship goals"
-              options={filterForm.shape.goal.options}
-              value={[goal]}
-              change={([v]) => setValue("goal", v as typeof goal)}
+              options={filterForm.shape.interest.options}
+              value={[interest]}
+              change={([v]) => setValue("interest", v as typeof interest)}
+              label="Interest"
+              searchPlaceholder="Search interests"
             />
           </div>
-          <label className="row">
-            <Switch
-              checked={verified}
-              onCheckedChange={(v) => setValue("verified", v)}
-            />
-            Verified only
-          </label>
-        </>
-      ) : null}
-      {membership.isSuccess && !paid && (
-        <Button
-          asChild
-          variant="outline"
-          className="col-span-full h-auto whitespace-normal border-accent-foreground/30 py-2 text-center text-accent-foreground"
+          {paid && (
+            <div className="grid gap-2 text-sm font-medium">
+              Relationship goal
+              <Combo
+                label="Relationship goal"
+                searchPlaceholder="Search relationship goals"
+                options={filterForm.shape.goal.options}
+                value={[goal]}
+                change={([v]) => setValue("goal", v as typeof goal)}
+              />
+            </div>
+          )}
+        </div>
+        <div
+          className={
+            paid
+              ? "grid gap-1 border-t pt-3 min-[480px]:grid-cols-2 min-[480px]:gap-4"
+              : "grid border-t pt-3"
+          }
         >
-          <Link href="/subscription/plans">
-            <Crown aria-hidden />
-            Unlock goal and verified filters with Plus
-          </Link>
+          <label className="flex min-h-11 cursor-pointer items-center justify-between">
+            <span className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              Online now
+            </span>
+            <Switch
+              checked={online}
+              onCheckedChange={(v) => setValue("online", v)}
+            />
+          </label>
+          {paid && (
+            <label className="flex min-h-11 cursor-pointer items-center justify-between">
+              <span className="flex items-center gap-2">
+                <BadgeCheck className="size-4 text-accent-foreground" />
+                Verified only
+              </span>
+              <Switch
+                checked={verified}
+                onCheckedChange={(v) => setValue("verified", v)}
+              />
+            </label>
+          )}
+        </div>
+        {paid === false && (
+          <Button
+            asChild
+            variant="outline"
+            className="h-auto justify-start gap-3 whitespace-normal border-accent-foreground/20 bg-accent-foreground/5 py-3 text-left text-accent-foreground"
+          >
+            <Link href="/subscription#plans">
+              <Crown aria-hidden />
+              <span>Unlock goal and verified filters with Plus</span>
+              <ChevronRight aria-hidden className="ml-auto" />
+            </Link>
+          </Button>
+        )}
+      </div>
+      <div className="sticky bottom-0 z-10 grid grid-cols-[auto_1fr] gap-3 border-t bg-card p-4 sm:px-6 sm:py-5">
+        <Button
+          variant="outline"
+          type="button"
+          onClick={() => startTransition(() => apply(new URLSearchParams()))}
+        >
+          Reset filters
         </Button>
-      )}
-
-      <Button>Apply filters</Button>
-      <Button
-        variant="ghost"
-        type="button"
-        onClick={() => startTransition(() => apply(new URLSearchParams()))}
-      >
-        Reset filters
-      </Button>
+        <Button>Apply filters</Button>
+      </div>
     </SubmitForm>
   );
 }

@@ -18,7 +18,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "../hooks/useAuth";
 import type { Mode } from "../types";
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({
+  mode,
+  accountEmail,
+}: {
+  mode: Mode;
+  accountEmail?: string;
+}) {
   const access = mode === "login" || mode === "register";
   const inbox = mode === "recovery";
   const reset = mode === "reset-password";
@@ -27,7 +33,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const confirmId = useId();
   const passwordId = useId();
-  const action = useAuth(mode),
+  const action = useAuth(mode, accountEmail),
     google = useGoogle();
   const recovery = useContext(RecoveryContext);
   const {
@@ -43,7 +49,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     clearErrors,
   } = useValidatedForm(authForm(mode), {
     defaultValues: {
-      email: "",
+      email: accountEmail ?? "",
       name: "",
       password: "",
       otp: "",
@@ -52,7 +58,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     },
   });
   const showCode = verify || inbox;
-  const resend = useAuth(verify ? "verify" : "forgot-password");
+  const resend = useAuth(verify ? "verify" : "forgot-password", accountEmail);
   const sent = resend.isSuccess && resend.variables.email === watch("email");
   const submitLabels = {
     login: "Log in",
@@ -63,7 +69,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
     verify: "Verify email",
   };
   useEffect(() => {
-    if (verify) setValue("email", sessionStorage.getItem("verify") || "");
+    if (verify && !accountEmail)
+      setValue("email", sessionStorage.getItem("verify") || "");
     if (mode === "forgot-password") {
       const pending = pendingReset();
       if (pending) {
@@ -77,7 +84,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
     else if (reset && recovery.current?.email !== address)
       router.replace("/recovery");
     else setValue("email", address);
-  }, [mode, verify, inbox, reset, recovery, router, setValue, setFocus]);
+  }, [
+    mode,
+    accountEmail,
+    verify,
+    inbox,
+    reset,
+    recovery,
+    router,
+    setValue,
+    setFocus,
+  ]);
   return (
     <>
       {inbox && (
@@ -114,6 +131,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               <Mail aria-hidden="true" />
               <Input
                 type="email"
+                readOnly={!!accountEmail}
                 autoComplete="email"
                 placeholder="you@example.com"
                 {...field("email")}

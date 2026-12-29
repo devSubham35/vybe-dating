@@ -1,4 +1,5 @@
 .layout,
+.settingsVerify,
 .recover {
   --accent: var(--color-primary);
 }
@@ -11,6 +12,7 @@
   position: relative;
 }
 :global(.light) .layout,
+:global(.light) .settingsVerify,
 :global(.light) .recover {
   --accent: #516900;
 }
@@ -391,15 +393,15 @@
   rotate: 10deg;
 }
 
-.recover .inner {
+:is(.recover, .settingsVerify) .inner {
   justify-self: center;
   width: min(100%, 460px);
 }
-.recover .inner h1 {
+:is(.recover, .settingsVerify) .inner h1 {
   font-size: clamp(32px, 4.2vw, 53px);
   letter-spacing: -0.065em;
 }
-.recover .subtitle {
+:is(.recover, .settingsVerify) .subtitle {
   max-width: 40ch;
   font-size: 16px;
   line-height: 1.6;
@@ -458,10 +460,10 @@
   .recoveryArt {
     width: min(72%, 34svh, 340px);
   }
-  .recover .inner h1 {
+  :is(.recover, .settingsVerify) .inner h1 {
     font-size: clamp(30px, 9.5vw, 47px);
   }
-  .recover .subtitle {
+  :is(.recover, .settingsVerify) .subtitle {
     font-size: 15px;
     margin: 12px 0 22px;
   }
@@ -616,4 +618,11 @@
       opacity: 0.2;
     }
   }
+}
+
+.settingsVerify {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: calc(100svh - 10rem);
 }

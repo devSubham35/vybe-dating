@@ -16,7 +16,7 @@ export function Celebration({ id }: { id: string }) {
         !m ? (
           <Link href="/matches">Match unavailable. See matches →</Link>
         ) : (
-          <section className="narrow text-center items-center pt-6">
+          <section className="stack w-full text-center items-center pt-6">
             <img
               className="w-28 mascot"
               alt=""
@@ -24,7 +24,7 @@ export function Celebration({ id }: { id: string }) {
             />
             <h1 className="text-primary">It’s a match!</h1>
             <p>You and {m.person.name} liked each other.</p>
-            <div className="flex py-5 justify-center">
+            <div className="flex w-full max-w-xl py-5 justify-center">
               {[me.data?.urls[0], m.person.images[0]].map(
                 (src, i) =>
                   src && (

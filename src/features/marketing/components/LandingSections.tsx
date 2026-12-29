@@ -416,9 +416,6 @@ export function LandingSections({ paused }: { paused: boolean }) {
           <div>
             <Logo />
             <p>Less swiping. More connecting.</p>
-            <Link href="/welcome">
-              Welcome <ArrowUpRight size={16} />
-            </Link>
           </div>
           {groups.map(([title, ...links]) => (
             <div key={title}>

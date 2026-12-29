@@ -2,9 +2,10 @@ import { Logo } from "@/components/shared/Screen";
 import { Theme } from "@/components/shared/Theme";
 import { Contact } from "../components/Contact";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { dailyLikes, monthly } from "@/lib/constants";
+import { Pricing } from "../components/Pricing";
+import { LegalPage } from "../components/LegalPage";
+import { ProductGuide } from "../components/ProductGuide";
 const links = {
   Home: "home",
   About: "about",
@@ -12,128 +13,9 @@ const links = {
   Features: "features",
   Pricing: "pricing",
   Contact: "contact",
-  Crew: "crew",
   Privacy: "policy",
   Terms: "terms",
 };
-const steps = [
-  [
-    "Tell your story",
-    "Share a few photos, three interests and your ideal Sunday.",
-  ],
-  [
-    "Discover your people",
-    "Find someone nearby. Swipe right to like or left to pass.",
-  ],
-  [
-    "Start a conversation",
-    "When you both like each other, chat opens. Try a conversation starter together.",
-  ],
-];
-const content = {
-  About: [
-    "Find your kind",
-    "of different.",
-    "Start with a shared obsession, a favourite place or a plan for Sunday.",
-    "3538368",
-    [
-      ["People first", "Show your age without sharing your birthday."],
-      ["A mutual yes", "You both get to decide when a conversation begins."],
-      [
-        "Space to breathe",
-        "Pause discovery and stay connected with existing matches.",
-      ],
-    ],
-  ],
-  "How it works": [
-    "From a like",
-    "to a hello.",
-    "A few small steps from a new profile to your first coffee.",
-    "3963046",
-    steps,
-  ],
-  Features: [
-    "A better way",
-    "to meet.",
-    "Discover one profile at a time, or search for an interest you share.",
-    "4204960",
-    [
-      ["Discover", "Find people by distance, activity or shared interests."],
-      [
-        "Explore",
-        "Search by name, city and interests. Plus and Pro add goals and verification filters.",
-      ],
-      [
-        "Messages",
-        "Chat, share photos and choose whether you send read receipts.",
-      ],
-    ],
-  ],
-  Pricing: [
-    "Make the",
-    "first move.",
-    "Choose a month or a year. Annual access costs ten monthly payments.",
-    "4479615",
-    [
-      ["Free", dailyLikes + " likes per 24 hours, matching and chat."],
-      [
-        "Plus · ₹" + monthly.Plus / 100 + " / month",
-        "Unlimited likes and advanced filters.",
-      ],
-      [
-        "Pro · ₹" + monthly.Pro / 100 + " / month",
-        "All Plus features, incoming likes and a weekly 30-minute boost.",
-      ],
-    ],
-  ],
-  Contact: [
-    "We’re",
-    "listening.",
-    "Your message goes to the VYBE support inbox. Never include passwords or payment details.",
-    "3863502",
-    [],
-  ],
-  Privacy: [
-    "Privacy",
-    "policy.",
-    "How VYBE uses the information you share.",
-    "3615929",
-    [
-      [
-        "Account and profile",
-        "Neon Auth manages your sign-in. Your profile stores your birthday, preferences, location and photos. Members see your age, city and approximate distance if enabled.",
-      ],
-      [
-        "Conversations and safety",
-        "Messages are available to matches. Reports and verification selfies are available for moderation. Blocking ends the match. Previously issued photo links may remain usable for 15 minutes.",
-      ],
-      [
-        "Your choices",
-        "Pause discovery, hide distance or delete your account in Settings. Razorpay processes purchases. Use Contact for questions about data or removal.",
-      ],
-    ],
-  ],
-  Terms: [
-    "Terms and",
-    "conditions.",
-    "VYBE is for adults aged 18 and older.",
-    "4397974",
-    [
-      [
-        "Your account",
-        "Provide accurate information and use photos you have permission to share. Keep your login private.",
-      ],
-      [
-        "Respect boundaries",
-        "No harassment, impersonation, scams or non-consensual content. We may suspend accounts after review. Report concerns from the profile menu.",
-      ],
-      [
-        "Purchases",
-        "Paid access starts on verified capture. You choose when to renew. Switching to Free early ends paid benefits. Direct billing questions to Contact.",
-      ],
-    ],
-  ],
-} as const;
 const crew = {
   pip: "welcome",
   mello: "login",
@@ -152,22 +34,29 @@ const crew = {
   quiz: "states/error",
   tock: "states/loading",
 };
-export function Info({ title }: { title: keyof typeof content | "Crew" }) {
-  const [headline, highlight, description, photo, items] =
-    content[title === "Crew" ? "About" : title];
+export function Info({
+  title,
+}: {
+  title: Exclude<keyof typeof links, "Home"> | "Crew";
+}) {
   return (
-    <main className="max-w-7xl mx-auto px-[5vw] py-6 stack gap-12">
-      <header className="row justify-between">
+    <main className="info-page mx-auto min-h-dvh max-w-7xl px-[5vw] pt-6 stack gap-8 lg:gap-(--page-space) lg:pt-[min(1.5rem,var(--page-space))]">
+      <header className="row justify-between mb-7">
         <Logo />
-        <div className="hidden md:flex gap-6">
+        <nav className="hidden md:flex gap-1">
           {Object.entries(links)
             .slice(1, 6)
             .map(([label, url]) => (
-              <Link key={url} href={"/" + url}>
+              <Link
+                key={url}
+                href={"/" + url}
+                aria-current={title === label ? "page" : undefined}
+                className="px-2.5 py-1.5 decoration-2 underline-offset-8 hover:underline aria-[current=page]:text-primary aria-[current=page]:underline lg:px-3"
+              >
                 {label}
               </Link>
             ))}
-        </div>
+        </nav>
         <div className="row">
           <Theme />
           <Button asChild variant="outline">
@@ -175,7 +64,15 @@ export function Info({ title }: { title: keyof typeof content | "Crew" }) {
           </Button>
         </div>
       </header>
-      {title === "Crew" ? (
+      {title === "Pricing" ? (
+        <Pricing />
+      ) : title === "About" ||
+        title === "How it works" ||
+        title === "Features" ? (
+        <ProductGuide title={title} />
+      ) : title === "Privacy" || title === "Terms" ? (
+        <LegalPage title={title} />
+      ) : title === "Crew" ? (
         <section className="stack">
           <h1>Meet the crew.</h1>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -196,70 +93,33 @@ export function Info({ title }: { title: keyof typeof content | "Crew" }) {
           </div>
         </section>
       ) : (
-        <>
-          <section className="grid md:grid-cols-2 gap-8 items-center">
-            <div className="stack items-start gap-6">
-              {title === "Pricing" ? (
-                <img
-                  className="w-28 mascot"
-                  src="/assets/mascots/onyx.webp"
-                  alt=""
-                />
-              ) : (
-                <span className="eyebrow">{title}</span>
-              )}
-              <h1 className="text-[clamp(2.7rem,5.6vw,5.5rem)] leading-[.99]">
-                {headline}
-                <br />
-                <span className="text-primary">{highlight}</span>
-              </h1>
-              <p className="text-lg max-w-md">{description}</p>
-              {title === "Contact" ? (
-                <Contact />
-              ) : (
-                <div className="row">
-                  <Button asChild>
-                    <Link
-                      href={
-                        title === "Pricing"
-                          ? "/subscription/plans"
-                          : "/register"
-                      }
-                    >
-                      {title === "Pricing"
-                        ? "Compare plans"
-                        : "Find your people"}
-                      <ArrowUpRight />
-                    </Link>
-                  </Button>
-                  <Link href="/contact">Contact us</Link>
-                </div>
-              )}
-            </div>
+        <section className="grid items-start gap-6 md:grid-cols-[.9fr_1.1fr] md:gap-10 lg:gap-16">
+          <div className="grid grid-cols-[1fr_auto] grid-rows-[1rem_auto] items-start gap-y-5 lg:gap-y-[min(1.25rem,var(--page-space))] md:grid-cols-1">
+            <span className="eyebrow text-primary">Contact VYBE</span>
+            <h1 className="text-[clamp(2.25rem,9vw,4rem)] leading-none md:text-[min(6vw,8svh,4.75rem)]">
+              We’re
+              <br />
+              <span className="text-primary">listening.</span>
+            </h1>
+            <p className="col-span-full max-w-sm text-pretty md:text-lg">
+              Need help with your account or have an idea for VYBE? Send our
+              support team a message.
+            </p>
             <img
-              src={"/assets/" + photo + ".jpg"}
+              src="/assets/mascots/echo.webp"
               alt=""
-              className="grayscale rounded-[2rem] w-full object-cover h-[42svh] md:h-[62svh]"
+              className="mascot self-center col-start-2 row-start-1 row-span-2 size-[30vw] object-contain md:col-start-1 md:row-auto md:size-[min(24vw,32svh,18rem)] md:justify-self-center"
             />
-          </section>
-          <div className="grid md:grid-cols-3 gap-4">
-            {items.map(([label, description], i) => (
-              <article className="panel stack" key={label}>
-                <span className="eyebrow">0{i + 1}</span>
-                <h2>{label}</h2>
-                <p>{description}</p>
-              </article>
-            ))}
           </div>
-        </>
+          <Contact />
+        </section>
       )}
-      <footer className="row border-t py-6 gap-5 text-sm">
+      <footer className="row mt-auto border-t py-5 lg:py-[min(1.25rem,var(--page-space))] gap-5 text-sm">
         {Object.entries(links).map(([label, url]) => (
           <Link key={url} href={"/" + url}>
             {label}
           </Link>
         ))}
-        <Link href="/welcome">Welcome</Link>
       </footer>
     </main>
   );

@@ -18,14 +18,20 @@ export function Search({ query, onSearch, loading }: SearchParams) {
       className="gap-1"
       onSubmit={handleSubmit(({ q }) => startTransition(() => onSearch(q)))}
     >
-      <div className="flex gap-1">
+      <div className="relative">
         <Input
           {...field("q")}
+          className="rounded-xl pr-12"
           type="search"
           aria-label="Search profiles"
           placeholder="Search people, interests or cities"
         />
-        <Button variant="secondary" aria-label="Search">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+          aria-label="Search"
+        >
           <SearchIcon />
         </Button>
       </div>

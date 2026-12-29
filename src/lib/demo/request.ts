@@ -158,10 +158,11 @@ function handle(
             ...p,
             kind: p.id === people[0].id ? "super" : "like",
           }));
+        const locked = !sent && (!history.active || history.plan !== "Pro");
         return {
-          people: rows,
+          people: locked ? [] : rows,
           count: rows.length,
-          locked: !sent && !history.active,
+          locked,
         };
       }
       if (method === "DELETE") {

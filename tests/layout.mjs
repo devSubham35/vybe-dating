@@ -39,6 +39,15 @@ export async function layouts(page, paths) {
       )
       .catch(() => errors.push([path, "timeout"]));
     await checkViewport(page, path, errors);
+    if (["about", "how", "features", "pricing", "contact", "policy", "terms"].includes(path)) {
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of [[1366, 768], [1920, 945]]) {
+        await page.setViewportSize({ width, height });
+        const footer = await page.locator("main footer").boundingBox();
+        if (!footer || Math.abs(footer.y + footer.height - height) > 1)
+          errors.push([path, width, "footer alignment", footer]);
+      }
+    }
   }
   console.log(
     "Layout checks",
@@ -54,13 +63,13 @@ if (import.meta.main) {
     const page = await browser.newPage({ baseURL: "http://localhost:3000" });
     await layouts(
       page,
-      "home about features how crew pricing contact terms policy welcome login register forgot-password verify password-saved deleted states states/no-matches states/no-messages states/empty states/loading states/saved states/error states/404".split(
+      "home about features how crew pricing contact terms policy login register forgot-password verify password-saved deleted states states/no-matches states/no-messages states/empty states/loading states/saved states/error states/404".split(
         " ",
       ),
     );
-    await page.goto("/welcome");
+    await page.goto("/login");
     await page.waitForLoadState("networkidle");
-    await page.getByLabel("Switch theme").click();
+    await page.getByLabel("Switch theme").filter({ visible: true }).click();
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("class"), "light");
     assert.equal((await page.goto("/missing-screen")).status(), 404);

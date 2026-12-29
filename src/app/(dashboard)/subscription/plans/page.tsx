@@ -1,4 +1,5 @@
-import { Billing } from "@/features/subscription/pages/Subscription";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <Billing screen="plans" />;
+  redirect("/subscription#plans");
 }

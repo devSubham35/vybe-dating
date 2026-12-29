@@ -62,7 +62,7 @@ export const states = {
     "Account deleted.",
     "Your profile and conversations have been removed.",
     "/",
-    "Back to welcome",
+    "Back to home",
   ],
   ready: [
     "bloom",
@@ -92,7 +92,7 @@ export function Feedback({
   return (
     <section
       className={
-        "narrow text-center items-center justify-center py-8 " +
+        "stack w-full text-center items-center justify-center py-8 " +
         (embedded ? "" : "min-h-[65svh]")
       }
     >

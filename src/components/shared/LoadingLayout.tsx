@@ -16,12 +16,14 @@ export type Layout =
   | "fields"
   | "filters"
   | "settings"
+  | "alerts"
   | "inbox"
   | "contact"
   | "chat"
   | "celebration"
   | "notices"
   | "billing"
+  | "membership"
   | "plans"
   | "admin";
 
@@ -102,8 +104,8 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
     case "explore":
       return (
         <div className="stack">
-          <Heading />
-          <div className="grid gap-2 grid-cols-[1fr_6rem] md:grid-cols-[1fr_200px_6rem]">
+          <Skeleton className="h-10 w-48 rounded-xl sm:h-12" />
+          <div className="grid gap-2 sm:gap-3 grid-cols-[1fr_6rem] md:grid-cols-[1fr_190px_6rem]">
             <Skeleton className="h-12 col-span-2 md:col-span-1" />
             <Skeleton className="h-12" />
             <Skeleton className="h-12" />
@@ -174,10 +176,10 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
       );
     case "celebration":
       return (
-        <div className="narrow items-center pt-6">
+        <div className="stack w-full items-center pt-6">
           <Skeleton className="size-28 rounded-full" />
           <Skeleton className="w-2/3 h-12" />
-          <div className="flex justify-center gap-2 w-full">
+          <div className="flex justify-center gap-2 w-full max-w-xl">
             {[0, 1].map((i) => (
               <Skeleton key={i} className="w-2/5 aspect-[3/4] rounded-3xl" />
             ))}
@@ -238,7 +240,7 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
     case "form":
     case "photos":
       return (
-        <div className="narrow">
+        <div className="stack w-full">
           <Skeleton className="h-4 w-1/4" />
           <Skeleton className="h-10 w-2/3" />
           {layout === "photos" ? (
@@ -257,6 +259,13 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
       return <Fields />;
     case "filters":
       return <Fields count={1} />;
+    case "alerts":
+      return (
+        <div className="grid gap-5">
+          <Skeleton className="h-32 rounded-3xl" />
+          <Skeleton className="h-124 rounded-3xl" />
+        </div>
+      );
     case "settings":
     case "notices":
     case "admin":
@@ -281,6 +290,14 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
           {[0, 1, 2].map((i) => (
             <LoadingLayout key={i} layout="billing" />
           ))}
+        </div>
+      );
+    case "membership":
+      return (
+        <div className="grid gap-6">
+          <Skeleton className="h-48 rounded-3xl sm:h-64 xl:h-72" />
+          <Skeleton className="h-10 w-52" />
+          <LoadingLayout layout="plans" />
         </div>
       );
     case "billing":

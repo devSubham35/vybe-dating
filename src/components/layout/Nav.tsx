@@ -14,8 +14,8 @@ import {
   Crown,
   Shield,
   Flame,
-  LogOut,
 } from "lucide-react";
+import { LogoutDialog } from "@/features/auth/components/LogoutDialog";
 import { Theme } from "../shared/Theme";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
@@ -65,14 +65,12 @@ export function Nav() {
             <PopoverContent className="stack">
               <Link href="/profile">My profile</Link>
               <Link href="/settings">Settings</Link>
-              <Link href="/subscription">Membership</Link>
+              <Link href="/subscription">Subscription</Link>
               <div className="row justify-between">
                 Appearance
                 <Theme />
               </div>
-              <Link href="/settings/logout" className="row">
-                <LogOut /> Log out
-              </Link>
+              <LogoutDialog className="row" />
             </PopoverContent>
           </Popover>
         </div>
@@ -92,7 +90,7 @@ export function Nav() {
           ),
         )}
       </nav>
-      <div className="absolute top-[19px] left-[110px] lg:static">
+      <div className="sr-only">
         {viewer.id !== demoViewer.id && <LiveStatus />}
       </div>
     </aside>

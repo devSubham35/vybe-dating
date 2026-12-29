@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { client, check } from "@/lib/auth/client";
 import { email, password, otp } from "../schemas/auth";
-import { sendCode, useRegister } from "./useRegister";
+import { sendCode, useRegister, verifyCode } from "./useRegister";
 import { useLogin } from "./useLogin";
 import type { Fields, Mode } from "../types";
 import { useContext } from "react";
 import { RecoveryContext, pendingReset, savePendingReset } from "./recovery";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-export function useAuth(mode: Mode) {
+export function useAuth(mode: Mode, accountEmail?: string) {
   const code = useContext(RecoveryContext),
     router = useRouter();
   const login = useLogin(),
@@ -17,19 +17,18 @@ export function useAuth(mode: Mode) {
     mutationFn: async (data: Fields) => {
       if (mode === "register") return register(data);
       if (mode === "login") return login(data);
-      const address = email.parse(data.email);
+      const address = email.parse(accountEmail ?? data.email);
       if (mode === "verify") {
         if (!data.otp) {
           await sendCode(address);
           toast.success("Check your inbox for the code.");
           return;
         }
-        await check(
-          client.emailOtp.verifyEmail({
-            email: address,
-            otp: otp.parse(data.otp),
-          }),
-        );
+        await verifyCode(address, data.otp);
+        if (accountEmail) {
+          location.replace("/settings");
+          return;
+        }
         sessionStorage.removeItem("verify");
         location.assign("/onboarding");
         return;
