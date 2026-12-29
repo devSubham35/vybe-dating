@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+@font-face {
+  font-family: Inter;
+  src: url("/assets/inter.woff2") format("woff2");
+  font-display: swap;
+}
+@theme {
+  --color-background: #080808;
+  --color-foreground: #fff;
+  --color-card: #151515;
+  --color-card-foreground: #fff;
+  --color-muted: #1c1c1c;
+  --color-secondary: #1c1c1c;
+  --color-secondary-foreground: white;
+  --color-border: #303030;
+  --color-input: #404040;
+  --color-muted-foreground: #a3a3a3;
+  --color-popover: #1c1c1c;
+  --color-popover-foreground: white;
+  --color-primary: #d4ff45;
+  --color-primary-foreground: #080808;
+  --color-accent: #303030;
+  --color-accent-foreground: #d4ff45;
+  --color-ring: #d4ff45;
+  --color-destructive: #bd243e;
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: Inter, sans-serif;
+    letter-spacing: -0.025em;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 750;
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 5vw, 3.65rem);
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  h3 {
+    font-size: 1.2rem;
+  }
+  small,
+  p {
+    @apply text-muted-foreground;
+  }
+  button:not(:disabled),
+  a,
+  [role="option"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+  label {
+    @apply grid gap-2 text-sm font-medium;
+  }
+  form {
+    @apply grid gap-4;
+  }
+}
+@layer components {
+  .stack {
+    @apply flex flex-col gap-4 min-w-0;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .panel {
+    @apply bg-card border p-5 rounded-3xl;
+  }
+  .gridcards {
+    @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-3;
+  }
+  .logo {
+    font-size: 2rem;
+    letter-spacing: -0.085em;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .logo:after {
+    content: ".";
+    color: #d4ff45;
+  }
+  .welcome {
+    isolation: isolate;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100svh;
+    padding: 6vh 6vw;
+    gap: 6rem;
+    background: #080808;
+  }
+  .welcome:before {
+    content: "";
+    position: absolute;
+    inset: 0 0 14%;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, #080808, transparent 75%),
+      linear-gradient(90deg, #0008, transparent 72%),
+      url("/assets/portraits.png") right top / max(200vw, 172svh) auto no-repeat;
+  }
+  .welcome h1 {
+    font-size: clamp(2.9rem, 6.6vw, 4.55rem);
+    letter-spacing: -0.075em;
+    line-height: 1;
+  }
+  .welcome p {
+    color: white;
+    font-size: 1.05rem;
+  }
+  @media (max-width: 640px) {
+    .welcome {
+      padding: 4vh 6vw;
+    }
+    .welcome:before {
+      background-position:
+        center,
+        center,
+        calc(100% + (86svh - 100vw) / 2) top;
+    }
+  }
+}
+[data-slot="button"] {
+  border-radius: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+[data-slot="button"][data-size="default"],
+[data-slot="input"] {
+  min-height: 46px;
+}
+/* Cover the browser's autofill tint while keeping the input's focus ring. */
+input[data-slot="input"]:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--color-foreground);
+  caret-color: var(--color-foreground);
+  box-shadow:
+    inset 0 0 0 1000px var(--color-card),
+    var(--tw-ring-shadow, 0 0 transparent);
+  transition-property: color;
+}
+[data-slot="command-item"] {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+html.light {
+  --color-background: #f6f7f2;
+  --color-foreground: #131411;
+  --color-card: #fff;
+  --color-card-foreground: #131411;
+  --color-secondary: #e7eadf;
+  --color-secondary-foreground: #161813;
+  --color-muted: #e7eadf;
+  --color-muted-foreground: #56584f;
+  --color-accent: #e4e8da;
+  --color-accent-foreground: #384700;
+  --color-border: #d9dcd2;
+  --color-input: #c2c7b8;
+  --color-popover: #fff;
+  --color-popover-foreground: #131411;
+  --color-ring: #749400;
+}
+.light .text-primary,
+.light [aria-current="page"] {
+  color: #526700;
+}
+.welcome,
+.light .welcome .logo {
+  color: white;
+}
+.light .welcome .text-primary {
+  color: #d4ff45;
+}
+.light .welcome:before {
+  opacity: 0.86;
+}
+main,
+section,
+form,
+nav,
+aside,
+article,
+header,
+h1,
+h2,
+h3,
+button,
+label {
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p,
+article {
+  overflow-wrap: anywhere;
+}
+a:hover {
+  opacity: 0.82;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > section,
+  .arrive {
+    animation: arrive 0.26s ease-out;
+  }
+  header img[src*="mascots"],
+  .mascot {
+    animation: bob 0.65s ease-in-out;
+  }
+  .waiting {
+    animation: bob 1.5s ease-in-out infinite;
+  }
+}
+@layer components {
+  .narrow {
+    @apply mx-auto w-full max-w-xl flex flex-col gap-4 min-w-0;
+  }
+  .eyebrow {
+    @apply font-bold text-xs uppercase tracking-[.16em] text-primary;
+  }
+  .menu-link {
+    @apply flex items-center justify-between p-4 rounded-2xl border bg-card hover:bg-secondary transition-colors font-semibold;
+  }
+}
+@media (max-width: 480px) {
+  .welcome h1 {
+    font-size: min(12vw, 3rem);
+  }
+  .welcome {
+    gap: 3rem;
+  }
+  .logo {
+    font-size: 1.75rem;
+  }
+  main h1 {
+    font-size: clamp(1.75rem, 8.3vw, 2.25rem);
+  }
+}

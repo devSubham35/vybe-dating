@@ -1,0 +1,197 @@
+.mascot {
+  height: auto;
+  width: 64px;
+  object-fit: contain;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+  vertical-align: middle;
+}
+.headline {
+  gap: 14px;
+}
+.mascot.wave {
+  width: 112px;
+  margin-bottom: -12px;
+}
+.mascot.peek {
+  width: 58px;
+}
+.mascot.guide {
+  width: 92px;
+}
+.mascot.state {
+  width: 156px;
+}
+.mascot.pairBadge {
+  width: 76px;
+}
+.mascot.tiny {
+  width: 42px;
+}
+.mascot.celebrate {
+  width: 110px;
+}
+.cheer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.match h1 {
+  font-size: 48px;
+}
+.mascot.showcase {
+  width: min(100%, 184px);
+}
+.gallery {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.gallery button {
+  align-items: center;
+  gap: 8px;
+}
+.gallery button:hover {
+  border-color: var(--lime);
+}
+.gallery strong {
+  font-size: 24px;
+}
+.inbox .headline {
+  gap: 5px;
+}
+.inbox h2 {
+  font-size: 21px;
+}
+.inbox .threads .bar {
+  gap: 4px;
+}
+.public .hero h1 {
+  font-size: clamp(45px, 5.2vw, 86px);
+}
+.controls .primary svg path,
+.liked svg path {
+  fill: currentColor;
+}
+.rail .nav .count {
+  right: 0;
+}
+.bottom button.active svg path {
+  stroke-width: 2.3px;
+}
+.bottom .active:not(.primary) {
+  color: var(--accent);
+}
+@media (max-width: 1000px) {
+  .gallery {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 660px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .mascot,
+  .mascot.peek {
+    width: 49px;
+  }
+  .mascot.wave,
+  .mascot.guide {
+    width: 74px;
+  }
+  .mascot.state {
+    width: 128px;
+  }
+  .mascot.pairBadge {
+    width: 52px;
+  }
+  .headline {
+    gap: 8px;
+  }
+  .recent .wrap {
+    gap: 14px;
+  }
+  .feed .tabs button {
+    min-height: 40px;
+  }
+  .mascot.celebrate {
+    width: 87px;
+  }
+  .match h1 {
+    font-size: 42px;
+  }
+  .match {
+    gap: 19px;
+  }
+}
+@media (max-width: 380px) {
+  .bar:has(.pairBadge) .btn {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  .bar:has(.pairBadge) h1 {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.wave,
+  .mascot.guide {
+    transform-origin: center 90%;
+    animation: greet 0.85s ease-in-out 2;
+  }
+  .mascot.celebrate,
+  [data-character="bloom"],
+  [data-character="nova"] {
+    animation: cheer 0.65s ease-in-out 2;
+  }
+  [data-character="tock"] {
+    animation: wait 1.4s ease-in-out infinite alternate;
+  }
+  .mascot.peek {
+    animation: peek 0.65s ease-out;
+  }
+  @keyframes greet {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    35% {
+      transform: rotate(-5deg);
+    }
+    70% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes cheer {
+    50% {
+      transform: translateY(-6px) rotate(3deg);
+    }
+  }
+  @keyframes wait {
+    from {
+      transform: translateY(1px) rotate(-5deg);
+    }
+    to {
+      transform: translateY(-4px) rotate(5deg);
+    }
+  }
+  @keyframes peek {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) rotate(8deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

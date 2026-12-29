@@ -1,0 +1,57 @@
+import { and, eq, desc, isNull, or, sql } from "drizzle-orm";
+import { db, type Transaction } from "@/lib/db";
+import { matches as m } from "@/lib/db/tables";
+import { ApiError, offset, params } from "@/lib/http";
+import { match } from "./schemas/match";
+import { people } from "../discover/service";
+import { signal } from "../notifications/service";
+export async function list(id: string, r: Request) {
+  const key = params(r).matchId;
+  const selected = key ? match.parse({ matchId: key }).matchId : undefined;
+  const rows = await db
+    .select()
+    .from(m)
+    .where(
+      and(
+        or(eq(m.a, id), eq(m.b, id)),
+        isNull(m.ended),
+        selected ? eq(m.id, selected) : undefined,
+      ),
+    )
+    .orderBy(desc(m.createdAt))
+    .limit(20)
+    .offset(offset(r));
+  const members = await people(
+    id,
+    rows.map((v) => (v.a === id ? v.b : v.a)),
+  );
+  return rows.flatMap((v) => {
+    const person = members.find((p) => p.id === v.a || p.id === v.b);
+    return person ? [{ person, matchId: v.id, date: v.createdAt }] : [];
+  });
+}
+export async function access(tx: Transaction, id: string, mid: string) {
+  const [row] = await tx
+    .select()
+    .from(m)
+    .where(
+      and(
+        eq(m.id, mid),
+        isNull(m.ended),
+        or(eq(m.a, id), eq(m.b, id)),
+        sql`not exists(select 1 from users where banned and id in (matches.a,matches.b))`,
+      ),
+    )
+    .for("update");
+  if (!row) throw new ApiError("Conversation unavailable", 403);
+  return { row, peer: id === row.a ? row.b : row.a };
+}
+export async function end(id: string, r: Request) {
+  const { matchId } = match.parse(await r.json());
+  return db.transaction(async (tx) => {
+    const { peer } = await access(tx, id, matchId);
+    await tx.update(m).set({ ended: new Date() }).where(eq(m.id, matchId));
+    await signal(tx, peer);
+    return true;
+  });
+}

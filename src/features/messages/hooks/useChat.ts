@@ -1,0 +1,80 @@
+import { useValidatedForm } from "@/hooks/useValidatedForm";
+import { composer } from "../schemas/message";
+import { useState, useEffect, useRef } from "react";
+import { API_ENDPOINTS as E } from "@/api/endpoints";
+import { useAction, useData } from "@/hooks/useApi";
+import type { Chat } from "../types";
+import type { Photo } from "@/features/profile/types";
+import { useViewer } from "@/providers/auth-provider";
+const { CHAT, STARTER, TYPING } = E.MESSAGES;
+export function useChat(matchId: string) {
+  const [page, setPage] = useState(0),
+    [typing, show] = useState(false);
+  const { field, watch, handleSubmit, setValue, reset, error } =
+    useValidatedForm(composer, { defaultValues: { body: "" } });
+  const text = watch("body"),
+    photo = watch("image");
+  function attach(file?: Photo) {
+    setValue("image", file?.key, { shouldValidate: true });
+  }
+  const last = useRef(0),
+    viewer = useViewer();
+  const query = useData<Chat>(CHAT, `?matchId=${matchId}&page=${page}`);
+  const send = useAction<{
+    matchId: string;
+    id: string;
+    body: string;
+    image?: string;
+  }>(CHAT);
+  const { mutate: read } = useAction<{ matchId: string }>(CHAT, "PATCH", []);
+  const ping = useAction<{ matchId: string }>(TYPING, "POST", []);
+  const starter = useData<{ prompt: string }>(STARTER, "", false);
+  const time = query.data?.typingAt;
+  useEffect(() => {
+    const remaining = time ? Date.parse(time) + 4000 - Date.now() : 0;
+    show(remaining > 0);
+    const timer = setTimeout(() => show(false), Math.max(0, remaining));
+    return () => clearTimeout(timer);
+  }, [time]);
+  useEffect(() => {
+    if (query.data?.messages.some((m) => m.sender !== viewer.id && !m.readAt))
+      read({ matchId });
+  }, [query.data, matchId, read, viewer.id]);
+  function notifyTyping() {
+    if (Date.now() - last.current > 2500) {
+      ping.mutate({ matchId });
+      last.current = Date.now();
+    }
+  }
+  const submit = handleSubmit(({ body, image }) => {
+    send.mutate(
+      { matchId, id: crypto.randomUUID(), body, image },
+      {
+        onSuccess: () => {
+          reset();
+          setPage(0);
+        },
+      },
+    );
+  });
+  async function suggest() {
+    const response = await starter.refetch();
+    if (response.data)
+      setValue("body", response.data.prompt, { shouldValidate: true });
+  }
+  return {
+    query,
+    typing,
+    page,
+    setPage,
+    photo,
+    attach,
+    submit,
+    input: field("body", { onChange: notifyTyping }),
+    error,
+    text,
+    suggest,
+    busy: send.isPending,
+    viewer,
+  };
+}
