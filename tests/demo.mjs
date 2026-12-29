@@ -297,8 +297,11 @@ try {
   await interestsDialog.getByRole("button", { name: "Cancel" }).click();
   await interestsDialog.waitFor({ state: "hidden" });
   await page.goto("/settings/prefs");
-  await checkReversibleEdit(page.getByRole("switch"));
+  await page.waitForURL("**/profile#preferences");
   await checkReversibleEdit(interested("Man"));
+  await page.goto("/settings/privacy");
+  await page.waitForURL("**/settings/security#privacy");
+  await checkReversibleEdit(page.getByRole("switch", { name: "Pause discovery" }));
   for (const section of ["security", "alerts"]) {
     await page.goto("/settings/" + section);
     await checkReversibleEdit(page.getByRole("switch").first());

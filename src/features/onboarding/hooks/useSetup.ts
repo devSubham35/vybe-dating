@@ -152,13 +152,7 @@ export function useSetup({
           return;
         }
         startTransition(() =>
-          router.replace(
-            editing
-              ? step === "prefs"
-                ? "/settings/saved"
-                : "/profile"
-              : "/onboarding/ready",
-          ),
+          router.replace(editing ? "/profile" : "/onboarding/ready"),
         );
       } catch {
         /* The shared mutation handler displays the API error. */

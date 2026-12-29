@@ -49,7 +49,7 @@ Each entry maps the supplied design inventory to a running application URL. Sign
 | ----------------- | ----------------------------------------------- |
 | Discover          | [/discover](http://localhost:3000/discover)     |
 | Explore           | [/explore](http://localhost:3000/explore)       |
-| Filters           | [/filters](http://localhost:3000/filters)       |
+| Filters           | [/profile#preferences](http://localhost:3000/profile#preferences)       |
 | Received likes    | [/likes](http://localhost:3000/likes)           |
 | Likes sent        | [/likes/sent](http://localhost:3000/likes/sent) |
 | Matches           | [/matches](http://localhost:3000/matches)       |
@@ -64,23 +64,23 @@ Each entry maps the supplied design inventory to a running application URL. Sign
 | Profile               | [/profile](http://localhost:3000/profile)                               |
 | Edit                  | [/profile/edit](http://localhost:3000/profile/edit)                     |
 | Photos                | [/profile/photos](http://localhost:3000/profile/photos)                 |
-| Edit interests        | [/profile/edit-interests](http://localhost:3000/profile/edit-interests) |
+| Edit interests        | [/profile#edit-interests](http://localhost:3000/profile#edit-interests) |
 | Settings              | [/settings](http://localhost:3000/settings)                             |
-| Preferences           | [/settings/prefs](http://localhost:3000/settings/prefs)                 |
+| Preferences           | [/profile#preferences](http://localhost:3000/profile#preferences)                 |
 | Notifications         | [/settings/alerts](http://localhost:3000/settings/alerts)               |
 | Security              | [/settings/security](http://localhost:3000/settings/security)           |
 | Blocked               | [/settings/blocked](http://localhost:3000/settings/blocked)             |
 | Report and confirmation | Safety menu dialog |
 | Help                  | [/settings/help](http://localhost:3000/settings/help)                   |
-| Logout                | [/settings/logout](http://localhost:3000/settings/logout)               |
-| Delete account        | [/settings/delete](http://localhost:3000/settings/delete)               |
+| Logout                | [/settings](http://localhost:3000/settings)               |
+| Delete account        | [/settings/security](http://localhost:3000/settings/security)               |
 | Deletion confirmation | [/deleted](http://localhost:3000/deleted)                               |
 
 ## VYBE Pro
 
 | Design             | App path                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------- |
-| Plans              | [/subscription/plans](http://localhost:3000/subscription/plans)                     |
+| Plans              | [/subscription#plans](http://localhost:3000/subscription#plans)                     |
 | Checkout           | [/subscription/checkout](http://localhost:3000/subscription/checkout)               |
 | Payment processing | [/subscription/paying](http://localhost:3000/subscription/paying)                   |
 | Payment success    | [/subscription/payment-success](http://localhost:3000/subscription/payment-success) |

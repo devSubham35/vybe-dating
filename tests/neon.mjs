@@ -140,7 +140,8 @@ async function setup(page, acct) {
 try {
   const firstSession = await login(accounts[0]);
   await firstSession.goto("/settings/logout");
-  await firstSession.getByRole("button", { name: "Log out" }).click();
+  await firstSession.locator("main").getByRole("button", { name: "Log out" }).click();
+  await firstSession.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
   await firstSession.waitForURL(baseURL + "/");
   assert.equal((await firstSession.request.get("/api/me")).status(), 401);
   const a = await login(accounts[0]),

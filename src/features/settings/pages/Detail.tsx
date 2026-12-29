@@ -8,7 +8,6 @@ import { DeleteAccountDialog } from "../components/DeleteAccountDialog";
 
 import { Screen } from "@/components/shared/Screen";
 import { Results } from "@/components/shared/Results";
-import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useSettings, useBlock } from "../hooks/useSettings";
 import { Preferences } from "../components/Preferences";
 import { useViewer } from "@/providers/auth-provider";
@@ -18,12 +17,10 @@ const titles = {
   security: "Security",
   blocked: "Blocked people",
   help: "Help centre",
-  logout: "Log out?",
 };
 export function Detail({ section: s }: { section: keyof typeof titles }) {
   const query = useSettings(),
-    undo = useBlock(true),
-    logout = useLogout();
+    undo = useBlock(true);
   if (s === "alerts" || s === "security" || s === "help") {
     return (
       <section className="grid w-full gap-6">
@@ -66,40 +63,26 @@ export function Detail({ section: s }: { section: keyof typeof titles }) {
   }
   return (
     <div className="stack w-full">
-      {s === "blocked" ? (
-        <Link href="/settings/security#privacy">← Security</Link>
-      ) : (
-        <Link href="/settings">← Settings</Link>
-      )}
+      <Link href="/settings/security#privacy">← Security</Link>
       <Screen title={titles[s]} mascot="nori">
-        {s === "logout" ? (
-          <>
-            <p>Your profile and messages will still be here when you return.</p>
-            <Button disabled={logout.isPending} onClick={() => logout.mutate()}>
-              Log out
-            </Button>
-            <Link href="/settings">Cancel</Link>
-          </>
-        ) : (
-          <Results query={query} layout="settings">
-            {(data) => (
-              <>
-                {!data.blocked.length && <p>No blocked people.</p>}
-                {data.blocked.map((b) => (
-                  <div key={b.target} className="panel row justify-between">
-                    {b.name}
-                    <Button
-                      disabled={undo.isPending}
-                      onClick={() => undo.mutate({ target: b.target })}
-                    >
-                      Unblock
-                    </Button>
-                  </div>
-                ))}
-              </>
-            )}
-          </Results>
-        )}
+        <Results query={query} layout="settings">
+          {(data) => (
+            <>
+              {!data.blocked.length && <p>No blocked people.</p>}
+              {data.blocked.map((b) => (
+                <div key={b.target} className="panel row justify-between">
+                  {b.name}
+                  <Button
+                    disabled={undo.isPending}
+                    onClick={() => undo.mutate({ target: b.target })}
+                  >
+                    Unblock
+                  </Button>
+                </div>
+              ))}
+            </>
+          )}
+        </Results>
       </Screen>
     </div>
   );
