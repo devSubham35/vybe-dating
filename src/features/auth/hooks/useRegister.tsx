@@ -14,6 +14,6 @@ export function useRegister() {
     const data = signup.parse(input);
     await check(client.signUp.email(data));
     sessionStorage.setItem("verify", data.email);
-    location.assign("/verify");
+    location.replace("/verify");
   };
 }

@@ -25,12 +25,11 @@ export function useAuth(mode: Mode, accountEmail?: string) {
           return;
         }
         await verifyCode(address, data.otp);
-        if (accountEmail) {
-          location.replace("/settings");
-          return;
-        }
-        sessionStorage.removeItem("verify");
-        location.assign("/onboarding");
+        const signup =
+          sessionStorage.getItem("verify")?.toLowerCase() ===
+          address.toLowerCase();
+        if (signup) sessionStorage.removeItem("verify");
+        location.replace(accountEmail && !signup ? "/settings" : "/onboarding");
         return;
       }
       if (mode === "forgot-password") {

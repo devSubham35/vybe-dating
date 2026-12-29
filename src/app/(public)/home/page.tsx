@@ -1,1 +1,1 @@
-export { default } from "@/features/marketing/pages/Landing";
+export { default } from "../page";

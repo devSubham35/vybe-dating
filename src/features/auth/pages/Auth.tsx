@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
-import { dashboardViewer } from "@/lib/demo/viewer";
+import { requireGuest } from "../requireGuest";
+import type { planLink } from "@/features/subscription/planLink";
 import { ArrowLeft, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { Theme } from "@/components/shared/Theme";
 import Link from "next/link";
@@ -170,15 +170,10 @@ export async function Auth({
   selectedPlan,
 }: {
   mode: Mode;
-  selectedPlan?: string;
+  selectedPlan?: ReturnType<typeof planLink>;
 }) {
-  if (
-    (mode === "forgot-password" ||
-      mode === "recovery" ||
-      mode === "reset-password") &&
-    (await dashboardViewer())
-  )
-    redirect("/settings/security");
+  if (mode === "login" || mode === "register" || mode === "verify")
+    await requireGuest(mode, selectedPlan);
   if (mode === "login" || mode === "register") {
     const login = mode === "login";
     return (
@@ -196,7 +191,7 @@ export async function Auth({
             </h1>
             <p className={s.subtitle}>
               {selectedPlan
-                ? "Sign in to review " + selectedPlan + " at checkout."
+                ? "Sign in to review " + selectedPlan.label + " at checkout."
                 : login
                   ? "Log in to catch up with your matches."
                   : "Join VYBE and meet people who share your energy."}

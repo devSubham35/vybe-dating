@@ -16,6 +16,7 @@ import {
   Flame,
 } from "lucide-react";
 import { LogoutDialog } from "@/features/auth/components/LogoutDialog";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import { Theme } from "../shared/Theme";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
@@ -34,6 +35,40 @@ const icons = {
   settings: Settings,
   admin: Shield,
 };
+function AccountSummary() {
+  const { email } = useViewer();
+  const { data } = useProfile();
+  const name = data?.name || email.split("@")[0];
+  return (
+    <Link
+      href="/profile"
+      className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg"
+    >
+      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-accent-foreground/10 font-semibold text-accent-foreground">
+        {data?.urls[0] ? (
+          <img src={data.urls[0]} alt="" className="size-full object-cover" />
+        ) : (
+          name.charAt(0).toUpperCase()
+        )}
+      </span>
+      <span className="min-w-0">
+        <span
+          className="block truncate text-sm font-semibold group-hover:underline"
+          title={name}
+        >
+          {name}
+        </span>
+        <span
+          className="block truncate text-xs text-muted-foreground"
+          title={email}
+        >
+          {email}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 export function Nav() {
   const path = usePathname(),
     notices = useNotifications(0),
@@ -45,7 +80,7 @@ export function Nav() {
         <span className="lg:hidden">
           <span className="sr-only">VYBE</span>
         </span>
-        <div className="flex gap-1 items-center">
+        <div className="flex gap-1 items-center lg:hidden">
           <Link
             aria-label="Notifications"
             href="/notifications"
@@ -63,6 +98,9 @@ export function Nav() {
               </Button>
             </PopoverTrigger>
             <PopoverContent className="stack">
+              <div className="border-b pb-3 lg:hidden">
+                <AccountSummary />
+              </div>
               <Link href="/profile">My profile</Link>
               <Link href="/settings">Settings</Link>
               <Link href="/subscription">Subscription</Link>
@@ -90,6 +128,13 @@ export function Nav() {
           ),
         )}
       </nav>
+      <div className="mt-auto hidden shrink-0 items-center gap-2 border-t pt-4 lg:flex">
+        <AccountSummary />
+        <LogoutDialog
+          iconOnly
+          className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        />
+      </div>
       <div className="sr-only">
         {viewer.id !== demoViewer.id && <LiveStatus />}
       </div>

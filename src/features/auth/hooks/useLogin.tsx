@@ -5,6 +5,6 @@ import type { Fields } from "../types";
 export function useLogin() {
   return async (input: Fields) => {
     await check(client.signIn.email(credentials.parse(input)));
-    location.assign(loginPlan()?.checkout ?? "/discover");
+    location.replace(loginPlan()?.checkout ?? "/discover");
   };
 }

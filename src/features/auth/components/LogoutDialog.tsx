@@ -15,7 +15,13 @@ import {
 } from "@/components/ui/dialog";
 import { useLogout } from "../hooks/useLogout";
 
-export function LogoutDialog({ className }: { className: string }) {
+export function LogoutDialog({
+  className,
+  iconOnly = false,
+}: {
+  className: string;
+  iconOnly?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const logout = useLogout();
   const busy = logout.isPending || logout.isSuccess;
@@ -29,8 +35,12 @@ export function LogoutDialog({ className }: { className: string }) {
         setOpen(next);
       }}
     >
-      <DialogTrigger className={className}>
-        <LogOut size={18} aria-hidden /> Log out
+      <DialogTrigger
+        className={className}
+        title={iconOnly ? "Log out" : undefined}
+      >
+        <LogOut size={18} aria-hidden />
+        <span className={iconOnly ? "sr-only" : undefined}>Log out</span>
       </DialogTrigger>
       <DialogContent
         showCloseButton={!busy}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRecheckSessionOnRestore } from "@/features/auth/hooks/useRecheckSessionOnRestore";
 import { motion } from "framer-motion";
 import { useLandingMotion } from "../components/useLandingMotion";
 import Link from "next/link";
@@ -61,6 +62,7 @@ const steps = [
   },
 ];
 export default function Landing() {
+  useRecheckSessionOnRestore();
   const { page, disabled } = useLandingMotion();
   const [menu, setMenu] = useState(false);
   const { root, active, setActive, auto, interactions } = useHeroCarousel(
