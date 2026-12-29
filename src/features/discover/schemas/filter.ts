@@ -6,7 +6,7 @@ export const filter = pagination.extend({
   gender: z.enum(genders).optional(),
   online: z.literal("yes").optional(),
   goal: z.enum(goals).optional(),
-  interest: z.enum(interests).optional(),
+  interest: z.enum(["Any", ...interests]).optional(),
   verified: z.literal("yes").optional(),
   q: searchForm.shape.q.default(""),
   sort: z

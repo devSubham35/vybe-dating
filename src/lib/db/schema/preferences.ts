@@ -16,6 +16,7 @@ export const preferences = pgTable("preferences", {
   minAge: integer().notNull(),
   maxAge: integer().notNull(),
   km: integer().notNull(),
+  preferredInterest: text().default("Any").notNull(),
   visible: boolean().default(true).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()

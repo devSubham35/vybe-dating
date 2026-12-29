@@ -46,6 +46,8 @@ export function Report({ target, done }: { target: string; done: boolean }) {
         >
           <Combo
             label="Reason"
+
+            searchPlaceholder="Search reasons"
             options={reasons}
             value={[watch("reason")]}
             change={([v]) =>
@@ -58,7 +60,10 @@ export function Report({ target, done }: { target: string; done: boolean }) {
           {error("target")}
           <label>
             Details (optional)
-            <Textarea {...field("details")} />
+            <Textarea
+              {...field("details")}
+              placeholder="Describe what happened and when"
+            />
             {error("details")}
           </label>
           <Button disabled={report.isPending}>Submit report</Button>

@@ -1,14 +1,17 @@
 "use client";
 import Link from "next/link";
 import { Results } from "@/components/shared/Results";
+import { Pending } from "@/components/shared/Pending";
 import { Button } from "@/components/ui/button";
 import { useMatch } from "../hooks/useMatches";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 export function Celebration({ id }: { id: string }) {
   const match = useMatch(id),
     me = useProfile();
+  if (match.isPending || (match.data?.length && me.isPending))
+    return <Pending layout="celebration" />;
   return (
-    <Results query={match}>
+    <Results query={match} layout="celebration">
       {([m]) =>
         !m ? (
           <Link href="/matches">Match unavailable. See matches →</Link>

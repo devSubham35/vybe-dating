@@ -43,6 +43,7 @@ export function RecoveryDigits({
             aria-label={`Digit ${i + 1} of 6`}
             className={s.slot}
             inputMode="numeric"
+            placeholder="–"
             autoComplete={i === 0 ? "one-time-code" : "off"}
             value={digit.trim()}
             onBlur={onBlur}

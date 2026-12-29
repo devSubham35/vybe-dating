@@ -19,8 +19,6 @@ async function login(account) {
   const context = await browser.newContext({
     baseURL,
     viewport: { width: 390, height: 844 },
-    permissions: ["geolocation"],
-    geolocation: { latitude: 18.52, longitude: 73.85 },
   });
   const page = await context.newPage();
   page.on("pageerror", (e) =>
@@ -215,9 +213,19 @@ try {
   const matches = await api(a, "matches");
   assert.equal(matches.length, 1);
   const matchId = matches[0].matchId;
+  assert.equal((await api(a, "matches?inbox=1"))[0].preview, null);
+  await a.goto("/explore?q=Coffee");
+  await a.getByRole("button", { name: "Music", exact: true }).click();
+  await a.waitForURL((url) => url.searchParams.get("interest") === "Music");
+  assert.equal(new URL(a.url()).searchParams.get("q"), "Coffee");
+  await a.getByRole("button", { name: "Clear search and filters" }).click();
+  await a.waitForURL((url) => !url.search);
   await a.goto("/messages/" + matchId);
   await a.waitForSelector("[data-realtime=live]", { timeout: 12000 });
   await a.waitForSelector('input[placeholder="Write a message"]');
+  await a.getByRole("button", { name: /View profile/ }).click();
+  await a.getByRole("dialog").waitFor();
+  await a.keyboard.press("Escape");
   await api(b, "messages/typing", "POST", { matchId });
   await a.getByText("Typing…").waitFor({ timeout: 6500 });
   const msg = {
@@ -227,12 +235,19 @@ try {
     image: accounts[1].photo,
   };
   await api(b, "messages", "POST", msg);
-  await a.getByText(msg.body, { exact: false }).waitFor({ timeout: 10000 });
+  await a
+    .locator("article")
+    .filter({ hasText: msg.body })
+    .waitFor({ timeout: 10000 });
   await api(b, "messages", "POST", msg);
   await a.waitForTimeout(2500);
   const history = await api(b, "messages?matchId=" + matchId);
   assert.equal(history.messages.length, 1);
   assert.ok(history.messages[0].readAt);
+  assert.deepEqual((await api(a, "matches?inbox=1"))[0].preview, {
+    text: msg.body,
+    unreadId: null,
+  });
   console.log(
     "Realtime: live WebSocket, typing, cross-session message, attachment, deduplication and read receipt OK",
   );

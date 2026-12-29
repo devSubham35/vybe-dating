@@ -1,4 +1,1 @@
-import { Feedback } from "@/components/shared/Feedback";
-export default function Loading() {
-  return <Feedback state="loading" embedded />;
-}
+export { Pending as default } from "@/components/shared/Pending";

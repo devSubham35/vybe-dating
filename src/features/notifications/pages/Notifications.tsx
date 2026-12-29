@@ -12,7 +12,7 @@ export default function Notifications() {
     read = useRead();
   return (
     <Screen title="Notifications" mascot="chime">
-      <Results query={query}>
+      <Results query={query} layout="notices">
         {(rows) => (
           <>
             {!rows.length ? (

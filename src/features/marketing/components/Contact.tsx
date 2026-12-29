@@ -26,6 +26,8 @@ export function Contact() {
     >
       <Combo
         label="Topic"
+
+        searchPlaceholder="Search topics"
         options={topics}
         value={[watch("topic") ?? "Account"]}
         change={([v]) =>
@@ -39,7 +41,7 @@ export function Contact() {
       {error("topic")}
       <label>
         Email
-        <Input {...field("email")} type="email" placeholder="Your email" />
+        <Input {...field("email")} type="email" placeholder="you@example.com" />
         {error("email")}
       </label>
       <label>

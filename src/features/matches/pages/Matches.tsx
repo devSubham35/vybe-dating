@@ -13,7 +13,7 @@ export default function Matches() {
     query = useMatches(page);
   return (
     <Screen title="Matches" mascot="duo">
-      <Results query={query}>
+      <Results query={query} layout="cards">
         {(rows) => (
           <>
             {!rows.length && <Feedback state="no-matches" embedded />}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { maxInterests } from "@/lib/constants";
 import { profile } from "@/features/profile/schemas/profile";
 const s = profile.shape;
 export const fields = {
@@ -15,6 +16,7 @@ export const fields = {
       minAge: s.minAge,
       maxAge: s.maxAge,
       km: s.km,
+      preferredInterest: s.preferredInterest,
       visible: s.visible,
     })
     .refine((x) => x.maxAge >= x.minAge, {
@@ -40,8 +42,14 @@ export const titles: Record<Step, [string, string]> = {
     "Choose up to six photos. Your first photo is your cover.",
   ],
   bio: ["Make it personal.", "Give someone a reason to say hello."],
-  interests: ["What’s your vibe?", "Choose three to ten things you enjoy."],
+  interests: [
+    "What’s your vibe?",
+    `Choose 3 to ${maxInterests} things you enjoy.`,
+  ],
   profession: ["What do you do?", "Share a little about your day-to-day life."],
-  location: ["Where are you based?", "Your exact location stays private."],
+  location: [
+    "Where are you based?",
+    "Choose a city in India to find people nearby.",
+  ],
   range: ["Set your range.", "Choose your preferred ages and distance."],
 };

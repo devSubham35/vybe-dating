@@ -1,4 +1,4 @@
-import { Editor } from "@/features/onboarding/pages/Onboarding";
+import { redirect } from "next/navigation";
 export default function Page() {
-  return <Editor step="edit-interests" />;
+  redirect("/profile#edit-interests");
 }

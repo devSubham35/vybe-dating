@@ -14,12 +14,16 @@ export const useVerification = () =>
   useAction<{ proof: string }>(E.PROFILE.VERIFY, "POST", [E.PROFILE.SELF]);
 export function useUpload() {
   const mutation = useAction<FormData, Photo>(E.PROFILE.UPLOAD, "POST", []);
+  function payload(file: File) {
+    const data = new FormData();
+    data.set("file", file);
+    return data;
+  }
   return {
     busy: mutation.isPending,
+    uploadAsync: (file: File) => mutation.mutateAsync(payload(file)),
     upload: (file: File, done: (photo: Photo) => void) => {
-      const data = new FormData();
-      data.set("file", file);
-      mutation.mutate(data, { onSuccess: done });
+      mutation.mutate(payload(file), { onSuccess: done });
     },
   };
 }

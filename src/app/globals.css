@@ -30,6 +30,42 @@
   * {
     @apply border-border;
   }
+  @media (forced-colors: none) {
+    :root {
+      --scroll-thumb: color-mix(
+        in srgb,
+        var(--color-foreground) 45%,
+        transparent
+      );
+    }
+    @supports selector(::-webkit-scrollbar) {
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track,
+      ::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: var(--scroll-thumb) padding-box;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-muted-foreground);
+      }
+      ::-webkit-scrollbar-thumb:active {
+        background-color: var(--color-accent-foreground);
+      }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+      }
+    }
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: Inter, sans-serif;
@@ -144,6 +180,8 @@
 }
 /* Cover the browser's autofill tint while keeping the input's focus ring. */
 input[data-slot="input"]:is(:autofill, :-webkit-autofill) {
+  /* Keep the autofill background out of the rounded border pixels. */
+  background-clip: text;
   -webkit-text-fill-color: var(--color-foreground);
   caret-color: var(--color-foreground);
   box-shadow:
@@ -214,6 +252,14 @@ article {
 }
 a:hover {
   opacity: 0.82;
+}
+@keyframes loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
 }
 @keyframes arrive {
   from {

@@ -27,7 +27,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       {children}
       <Toaster
-        position="top-center"
+        position="bottom-right"
         closeButton
         icons={{
           success: <Check size={18} strokeWidth={3} />,

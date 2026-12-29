@@ -1,10 +1,15 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { inDemo } from "@/lib/demo/mode";
 export async function request<T>(
   url: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
+  if (process.env.NODE_ENV === "development" && inDemo) {
+    const { demoRequest } = await import("@/lib/demo/request");
+    return (await demoRequest(url, method, body)) as T;
+  }
   const form = body instanceof FormData;
   const r = await fetch(url, {
     method,

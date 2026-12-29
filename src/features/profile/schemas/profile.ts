@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { differenceInYears, parseISO } from "date-fns";
-import { genders, goals, interests } from "@/lib/constants";
+import { genders, goals, interests, maxInterests } from "@/lib/constants";
+export const textLimits = { bio: 500, prompt: 250 } as const;
 export const photo = z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/);
 export const birthday = z.iso
   .date({ error: "Choose your birthday." })
@@ -26,25 +27,30 @@ export const profile = z
     city: short,
     profession: short,
     goal: z.enum(goals).optional(),
-    prompt: z.string().trim().max(120).optional(),
+    preferredInterest: z.enum(["Any", ...interests]).optional(),
+    prompt: z
+      .string()
+      .trim()
+      .max(textLimits.prompt, `Use up to ${textLimits.prompt} characters.`)
+      .optional(),
     bio: z
       .string()
       .trim()
       .min(10, "Write at least 10 characters.")
-      .max(500, "Use up to 500 characters."),
+      .max(textLimits.bio, `Use up to ${textLimits.bio} characters.`),
     lat: z
-      .number({ error: "Allow location access to continue." })
+      .number({ error: "Choose a city from the list." })
       .min(-90)
       .max(90),
     lng: z
-      .number({ error: "Allow location access to continue." })
+      .number({ error: "Choose a city from the list." })
       .min(-180)
       .max(180),
     photos: z.array(photo).min(1, "Add at least one photo.").max(6),
     interests: z
       .array(z.enum(interests))
       .min(3, "Choose at least three interests")
-      .max(10),
+      .max(maxInterests, `Choose up to ${maxInterests} interests.`),
     genders: z
       .array(z.enum(genders))
       .min(1, "Choose at least one gender.")

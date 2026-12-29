@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { interests } from "../src/lib/constants";
 import assert from "node:assert/strict";
 import { format, subYears, addDays } from "date-fns";
 import { profile, birthday } from "../src/features/profile/schemas/profile";
@@ -33,6 +34,21 @@ import { fields } from "../src/features/onboarding/schemas/steps";
 import { alerts } from "../src/features/settings/schemas/settings";
 import { purchase } from "../src/features/subscription/schemas/payment";
 import { price } from "../src/lib/constants";
+test("Sunday prompt accepts 250 characters and rejects 251", () => {
+  const bio = "Weekend hikes";
+  const prompt = "a".repeat(250);
+  assert.ok(fields.bio.safeParse({ bio, prompt }).success);
+  assert.ok(!fields.bio.safeParse({ bio, prompt: prompt + "b" }).success);
+});
+
+test("interests allow twelve distinct picks and reject a thirteenth", () => {
+  assert.equal(new Set(interests).size, interests.length);
+  const valid = (count: number) =>
+    fields.interests.safeParse({ interests: interests.slice(0, count) }).success;
+  assert.ok(valid(12));
+  assert.ok(!valid(13));
+});
+
 test("draft fields and preferences", () => {
   assert.equal(
     fields.interests.safeParse({ interests: ["Books", "Art"] }).success,

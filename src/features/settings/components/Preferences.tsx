@@ -70,21 +70,30 @@ export function Preferences({
         <>
           <label>
             Sign-in email
-            <Input readOnly value={user.email} />
+            <Input
+              readOnly
+              value={user.email}
+              placeholder="Your sign-in email"
+            />
           </label>
           {!user.emailVerified && <Link href="/verify">Verify email →</Link>}
           <label>
             Contact email
             <Input
               type="email"
-              placeholder={user.email}
+              placeholder="you@example.com"
               {...field("contactEmail")}
             />
             {error("contactEmail")}
           </label>
           <label>
             Phone number (optional)
-            <Input type="tel" {...field("phone")} />
+            <Input
+              type="tel"
+              {...field("phone")}
+              placeholder="+91 98765 43210"
+              autoComplete="tel"
+            />
             {error("phone")}
           </label>
           <p>Contact details are private. Your sign-in email stays the same.</p>

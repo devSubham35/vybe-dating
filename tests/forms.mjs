@@ -1,3 +1,4 @@
+import { checkViewport } from "./layout.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -172,6 +173,8 @@ try {
   const digits = page.locator("form input");
   await page.getByLabel("Digit 1 of 6").waitFor();
   assert.equal(await digits.count(), 6);
+  await checkViewport(page, "recovery", errors);
+  await page.setViewportSize({ width: 390, height: 850 });
   await page
     .locator("p")
     .getByText("example@example.com", { exact: true })
@@ -227,6 +230,8 @@ try {
   await page.waitForURL("**/reset-password");
   await page.locator("[name=confirmPassword]").waitFor();
   assert.equal(await page.locator("form input").count(), 2);
+  await checkViewport(page, "reset-password", errors);
+  await page.setViewportSize({ width: 390, height: 850 });
   writes.length = 0;
   await submit();
   await expectErrors(2);

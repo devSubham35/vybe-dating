@@ -1,5 +1,6 @@
 "use client";
 import { LiveStatus } from "@/features/messages/components/Live";
+import { demoViewer } from "@/lib/demo/mode";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -92,7 +93,7 @@ export function Nav() {
         )}
       </nav>
       <div className="absolute top-[19px] left-[110px] lg:static">
-        <LiveStatus />
+        {viewer.id !== demoViewer.id && <LiveStatus />}
       </div>
     </aside>
   );

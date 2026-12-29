@@ -1,6 +1,6 @@
 import { and, eq, desc, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "@/lib/db";
-import { matches as m } from "@/lib/db/tables";
+import { matches as m, messages } from "@/lib/db/tables";
 import { ApiError, offset, params } from "@/lib/http";
 import { match } from "./schemas/match";
 import { people } from "../discover/service";
@@ -8,9 +8,32 @@ import { signal } from "../notifications/service";
 export async function list(id: string, r: Request) {
   const key = params(r).matchId;
   const selected = key ? match.parse({ matchId: key }).matchId : undefined;
+  const inbox = params(r).inbox === "1";
+  const latest = db
+    .select({
+      messageId: messages.id,
+      body: messages.body,
+      sender: messages.sender,
+      readAt: messages.readAt,
+      sentAt: messages.createdAt,
+    })
+    .from(messages)
+    .where(eq(messages.matchId, m.id))
+    .orderBy(desc(messages.createdAt), desc(messages.id))
+    .limit(1)
+    .as("latest");
   const rows = await db
-    .select()
+    .select({
+      match: m,
+      latest: {
+        messageId: latest.messageId,
+        body: latest.body,
+        sender: latest.sender,
+        readAt: latest.readAt,
+      },
+    })
     .from(m)
+    .leftJoinLateral(latest, sql`${inbox}`)
     .where(
       and(
         or(eq(m.a, id), eq(m.b, id)),
@@ -18,16 +41,23 @@ export async function list(id: string, r: Request) {
         selected ? eq(m.id, selected) : undefined,
       ),
     )
-    .orderBy(desc(m.createdAt))
+    .orderBy(desc(sql`coalesce(${latest.sentAt}, ${m.createdAt})`), desc(m.id))
     .limit(20)
     .offset(offset(r));
   const members = await people(
     id,
-    rows.map((v) => (v.a === id ? v.b : v.a)),
+    rows.map(({ match: v }) => (v.a === id ? v.b : v.a)),
   );
-  return rows.flatMap((v) => {
+  return rows.flatMap(({ match: v, latest }) => {
     const person = members.find((p) => p.id === v.a || p.id === v.b);
-    return person ? [{ person, matchId: v.id, date: v.createdAt }] : [];
+    const preview = latest && {
+      text: latest.body || "Photo",
+      unreadId:
+        latest.sender !== id && !latest.readAt ? latest.messageId : null,
+    };
+    return person
+      ? [{ person, matchId: v.id, date: v.createdAt, preview }]
+      : [];
   });
 }
 export async function access(tx: Transaction, id: string, mid: string) {

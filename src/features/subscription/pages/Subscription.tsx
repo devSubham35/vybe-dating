@@ -84,7 +84,7 @@ function PaymentStatus({ failed }: { failed: boolean }) {
   const order = useSearchParams().get("order") || "",
     { row, query } = usePayment(order);
   return (
-    <Results query={query}>
+    <Results query={query} layout="billing">
       {() => (
         <div className="panel stack">
           <h2>
@@ -155,7 +155,16 @@ function Summary({
 }) {
   const query = useMembership(page);
   return (
-    <Results query={query}>
+    <Results
+      query={query}
+      layout={
+        screen === "plans"
+          ? "plans"
+          : screen === "history"
+            ? "notices"
+            : "billing"
+      }
+    >
       {(d) =>
         screen === "plans" ? (
           <Plans data={d} />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pending } from "@/components/shared/Pending";
 import { Zap } from "lucide-react";
 import { useMatches } from "@/features/matches/hooks/useMatches";
 import { useData } from "@/hooks/useApi";
@@ -17,6 +18,7 @@ export function Related() {
           </Link>
         </div>
         <div className="row">
+          {matches.isPending && <Pending layout="avatars" />}
           {matches.data?.slice(0, 3).map((m) => (
             <Link key={m.matchId} href={"/messages/" + m.matchId}>
               <img
@@ -36,6 +38,7 @@ export function Related() {
             See all
           </Link>
         </div>
+        {nearby.isPending && <Pending layout="nearby" />}
         {nearby.data?.slice(0, 4).map((p) => (
           <Link
             key={p.id}

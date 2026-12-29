@@ -29,7 +29,7 @@ export default function Likes() {
           </Button>
         ))}
       </div>
-      <Results query={query}>
+      <Results query={query} layout="cards">
         {(data) =>
           data.locked ? (
             <Button asChild>

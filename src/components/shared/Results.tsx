@@ -1,12 +1,15 @@
 "use client";
-import { Feedback } from "./Feedback";
+import { Pending } from "./Pending";
+import type { Layout } from "./LoadingLayout";
 import { Button } from "@/components/ui/button";
 import type { UseQueryResult } from "@tanstack/react-query";
 export function Results<T>({
   query,
+  layout,
   children,
 }: {
   query: UseQueryResult<T>;
+  layout: Layout;
   children: (data: T) => React.ReactNode;
 }) {
   if (query.isError)
@@ -17,7 +20,7 @@ export function Results<T>({
         <Button onClick={() => query.refetch()}>Try again</Button>
       </div>
     );
-  if (!query.isSuccess) return <Feedback state="loading" embedded />;
+  if (!query.isSuccess) return <Pending layout={layout} />;
   return children(query.data);
 }
 export function Pager({

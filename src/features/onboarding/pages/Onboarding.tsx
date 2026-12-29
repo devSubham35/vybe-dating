@@ -10,7 +10,7 @@ import type { Edit } from "../types";
 export function Wizard({ step }: { step?: Step }) {
   const query = useDraft();
   return (
-    <Results query={query}>
+    <Results query={query} layout={step === "upload" ? "photos" : "form"}>
       {(draft) => {
         const current =
           step ??
@@ -26,7 +26,12 @@ export function Wizard({ step }: { step?: Step }) {
 export function Editor({ step }: { step: Edit | "ready" }) {
   const query = useProfile();
   return (
-    <Results query={query}>
+    <Results
+      query={query}
+      layout={
+        step === "edit" ? "edit-profile" : step === "photos" ? "photos" : "form"
+      }
+    >
       {(self) =>
         !self ? (
           <Link className="menu-link" href="/onboarding">
@@ -49,7 +54,7 @@ export function Editor({ step }: { step: Edit | "ready" }) {
 export default function Onboarding() {
   const query = useProfile();
   return (
-    <Results query={query}>
+    <Results query={query} layout="form">
       {(self) => (self ? <Editor step="edit" /> : <Wizard />)}
     </Results>
   );

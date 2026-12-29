@@ -137,6 +137,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                     {...describe("otp")}
                     id={codeId}
                     inputMode="numeric"
+                    placeholder="––––––"
                     autoComplete="one-time-code"
                     maxLength={6}
                     onChange={(value) =>
@@ -153,7 +154,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
                             data-active={slot.isActive}
                             aria-hidden="true"
                           >
-                            {slot.char ?? (slot.hasFakeCaret ? <i /> : null)}
+                            {slot.char ??
+                              (slot.hasFakeCaret ? (
+                                <i />
+                              ) : (
+                                <span className="text-muted-foreground">–</span>
+                              ))}
                           </span>
                         ))}
                       </>

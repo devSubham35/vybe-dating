@@ -4,13 +4,7 @@ import { useRouter } from "next/navigation";
 import { Star, Heart, X, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ProfileDialog } from "./ProfileDialog";
 import { Safety } from "@/features/matches/components/Safety";
 import { useDecision } from "@/features/likes/hooks/useLikes";
 import type { Person } from "@/features/profile/types";
@@ -108,32 +102,7 @@ export function PersonCard({
           <Safety matchId={matchId} id={p.id} name={p.name} />
         </div>
       </div>
-      <Dialog>
-        <DialogTrigger className="text-left px-1 font-semibold hover:text-primary">
-          View profile →
-        </DialogTrigger>
-        <DialogContent className="max-h-[85svh] overflow-auto">
-          <DialogTitle>
-            {p.name}, {p.age}
-          </DialogTitle>
-          <DialogDescription>
-            {p.city} · {p.profession} · {p.goal}
-          </DialogDescription>
-          <p>{p.bio}</p>
-          {p.prompt && <div>My ideal Sunday · {p.prompt}</div>}
-          <div className="grid grid-cols-2 gap-2">
-            {p.images.map((src) => (
-              <img
-                alt={p.name}
-                key={src}
-                src={src}
-                className="aspect-[4/5] object-cover rounded-xl"
-              />
-            ))}
-          </div>
-          {p.interests.join(" · ")}
-        </DialogContent>
-      </Dialog>
+      <ProfileDialog person={p} />
       <p className="px-1 text-sm break-words">{p.bio}</p>
       <div className="row text-xs gap-1">
         {p.interests.map((i) => (

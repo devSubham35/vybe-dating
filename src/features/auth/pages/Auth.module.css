@@ -563,6 +563,9 @@
 .slots input.slot:focus {
   border-color: var(--color-muted-foreground);
 }
+.slots input.slot:focus::placeholder {
+  color: transparent;
+}
 .subtitle strong {
   color: var(--color-foreground);
   font-weight: 700;

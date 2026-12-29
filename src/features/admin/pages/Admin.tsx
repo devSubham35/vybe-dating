@@ -9,7 +9,7 @@ export default function Admin() {
     query = useAdmin(page),
     act = useModerate();
   return (
-    <Results query={query}>
+    <Results query={query} layout="admin">
       {(d) => (
         <section className="stack break-words">
           <h1>Moderation</h1>

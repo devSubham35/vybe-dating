@@ -4,6 +4,18 @@ Next.js 16 App Router, React 19 and TypeScript. The original offline designs and
 
 [Screen map with all 68 prototype entries](SCREENS.md) · [Implementation reports](PHASES.md)
 
+## Local demo
+
+With the development server running, open [Try with sample data](http://localhost:3000/demo) or use the link on the login page. The demo starts on Discover. Like Mira to get an instant match, send a message, or try a simulated checkout.
+
+Demo mode uses a browser session cookie shared across tabs on the same host. Each tab keeps its own sample data in session storage. Use **Reset** to restore the examples in that tab or **Exit demo** to clear them and return to the live app. Reload other tabs after switching. Use fictional details and small test photos. The demo is disabled in production builds.
+
+Run `node tests/demo.mjs` against the local development server to check the demo.
+
+## City suggestions
+
+The picker searches the Indian cities and towns in `public/cities.json` locally. Selecting a city sets its centre coordinates for distance matching. The list is adapted from [GeoNames](https://www.geonames.org/) via [all-the-cities 3.1.0](https://www.npmjs.com/package/all-the-cities), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Entries were filtered to India, grouped by state or union territory, normalized for search and rounded to two decimal places.
+
 ## Run
 
 Use Node 24, npm ci, and a configured .env.local. Run npm run dev or npm run build followed by npm start. Open http://localhost:3000. The server checks APP_URL against browser origins for writes. Use the exact scheme, host and port without a trailing slash.

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Check, ChevronsUpDown } from "lucide-react";
 export function Combo({
   label,
+  searchPlaceholder,
   options,
   value,
   change,
@@ -23,6 +24,7 @@ export function Combo({
   ...validation
 }: {
   label: string;
+  searchPlaceholder: string;
   options: readonly string[];
   value: string[];
   "aria-invalid"?: boolean;
@@ -48,8 +50,8 @@ export function Combo({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 cursor-pointer">
-        <Command>
-          <CommandInput placeholder={label} />
+        <Command label={searchPlaceholder}>
+          <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>No results</CommandEmpty>
             {options.map((item) => (

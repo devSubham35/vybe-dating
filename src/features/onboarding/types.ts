@@ -6,4 +6,6 @@ export type SetupProps = {
   initial: Draft;
   step: Step | Edit;
   editing: boolean;
+  embedded?: boolean;
+  onClose?: () => void;
 };

@@ -57,6 +57,7 @@ export async function discover(id: string, r: Request) {
     throw new ApiError("Advanced filters require Plus or Pro", 403);
   const a = me.profile,
     b = me.preferences;
+  const interest = f.interest ?? b.preferredInterest;
   const distance = sql<number>`6371*acos(least(1,greatest(-1,sin(radians(${a.lat}::float))*sin(radians(${p.lat}))+cos(radians(${a.lat}::float))*cos(radians(${p.lat}))*cos(radians(${a.lng}::float-${p.lng})))))`;
   const score = sql`(select count(*) from user_interests i join user_interests j using(interest) where i."userId"=${id} and j."userId"=${p.userId})`;
   const term = "%" + f.q + "%";
@@ -76,7 +77,7 @@ export async function discover(id: string, r: Request) {
         f.online ? fields.online : undefined,
         f.goal ? eq(p.goal, f.goal) : undefined,
         f.verified ? eq(p.verification, "verified") : undefined,
-        f.interest ? sql`${f.interest}=any(${tags})` : undefined,
+        interest !== "Any" ? sql`${interest}=any(${tags})` : undefined,
         f.q
           ? or(
               ilike(p.name, term),

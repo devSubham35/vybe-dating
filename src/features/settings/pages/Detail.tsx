@@ -11,6 +11,8 @@ import { Results } from "@/components/shared/Results";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useSettings, useDelete, useBlock } from "../hooks/useSettings";
 import { Preferences } from "../components/Preferences";
+import { useViewer } from "@/providers/auth-provider";
+import { demoViewer } from "@/lib/demo/mode";
 const titles = {
   account: "Account",
   privacy: "Privacy and safety",
@@ -22,6 +24,7 @@ const titles = {
   delete: "Delete account?",
 };
 export function Detail({ section: s }: { section: keyof typeof titles }) {
+  const demo = useViewer().id === demoViewer.id;
   const { field, error, handleSubmit } = useValidatedForm(deleteForm);
   const query = useSettings(),
     undo = useBlock(true),
@@ -31,11 +34,20 @@ export function Detail({ section: s }: { section: keyof typeof titles }) {
     <div className="narrow">
       <Link href="/settings">← Settings</Link>
       <Screen title={titles[s]} mascot={s === "alerts" ? "chime" : "nori"}>
-        {s === "security" ? (
+        {demo && s === "delete" ? (
+          <div className="panel stack">
+            <p>This clears the sample data in this tab and exits the demo.</p>
+            <Button asChild>
+              <a href="/demo?exit">Clear sample data</a>
+            </Button>
+          </div>
+        ) : s === "security" ? (
           <>
-            <Link className="menu-link" href="/forgot-password">
-              Change password →
-            </Link>
+            {!demo && (
+              <Link className="menu-link" href="/forgot-password">
+                Change password →
+              </Link>
+            )}
             <Link className="menu-link" href="/settings/privacy">
               Privacy and safety →
             </Link>
@@ -68,13 +80,18 @@ export function Detail({ section: s }: { section: keyof typeof titles }) {
             </p>
             <label>
               Type DELETE to confirm
-              <Input {...field("confirmation")} autoComplete="off" />
+              <Input
+                {...field("confirmation")}
+                placeholder="Type DELETE"
+                autoComplete="off"
+              />
               {error("confirmation")}
             </label>
             <div className="grid gap-2">
               <label htmlFor="delete-password">Your current password</label>
               <PasswordInput
                 id="delete-password"
+                placeholder="Enter your current password"
                 {...field("password")}
                 autoComplete="current-password"
               />
@@ -120,7 +137,10 @@ export function Detail({ section: s }: { section: keyof typeof titles }) {
             <Link href="/terms">Terms and conditions</Link>
           </>
         ) : (
-          <Results query={query}>
+          <Results
+            query={query}
+            layout={s === "account" ? "fields" : "settings"}
+          >
             {(data) =>
               s === "blocked" ? (
                 <>

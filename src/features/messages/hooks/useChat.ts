@@ -25,7 +25,7 @@ export function useChat(matchId: string) {
     id: string;
     body: string;
     image?: string;
-  }>(CHAT);
+  }>(CHAT, "POST", [CHAT, E.MATCHES.LIST]);
   const { mutate: read } = useAction<{ matchId: string }>(CHAT, "PATCH", []);
   const ping = useAction<{ matchId: string }>(TYPING, "POST", []);
   const starter = useData<{ prompt: string }>(STARTER, "", false);
@@ -37,9 +37,18 @@ export function useChat(matchId: string) {
     return () => clearTimeout(timer);
   }, [time]);
   useEffect(() => {
+    const latest = query.data?.messages.at(-1);
+    if (page === 0 && latest && latest.sender !== viewer.id) {
+      // Read receipts may be off. Keep only the last viewed ID on this device.
+      try {
+        localStorage.setItem("vybe:seen:" + matchId, latest.id);
+      } catch {
+        // Storage is optional.
+      }
+    }
     if (query.data?.messages.some((m) => m.sender !== viewer.id && !m.readAt))
       read({ matchId });
-  }, [query.data, matchId, read, viewer.id]);
+  }, [query.data, matchId, read, viewer.id, page]);
   function notifyTyping() {
     if (Date.now() - last.current > 2500) {
       ping.mutate({ matchId });

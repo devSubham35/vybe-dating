@@ -2,13 +2,6 @@ import assert from "node:assert/strict";
 export async function onboard(page, account, api) {
   page.setDefaultTimeout(16000);
   const button = (name) => page.getByRole("button", { name, exact: true });
-  const choose = async (label, values) => {
-    await page.getByRole("combobox", { name: label }).click();
-    for (const name of values)
-      await page.getByRole("option", { name, exact: true }).click();
-    if (await page.locator("[cmdk-list]").isVisible())
-      await page.keyboard.press("Escape");
-  };
   async function next(step) {
     await button("Continue").click();
     await page.waitForURL("**/onboarding/" + step);
@@ -16,16 +9,17 @@ export async function onboard(page, account, api) {
   }
   await page.goto("/onboarding");
   await page.fill("input[name=name]", account.name);
-  await button("Choose date · 18+").click();
-  await choose("Birth year", ["1997"]);
+  await button("Select your date of birth").click();
+  await button("Birth year").click();
+  await page.getByRole("option", { name: "1997", exact: true }).click();
   await page
     .locator("[role=gridcell] button:not([disabled]),td button:not([disabled])")
     .nth(12)
     .click();
   await next("gender");
-  await choose("Choose gender", ["Woman"]);
+  await page.getByRole("radio", { name: "Woman", exact: true }).check();
   await next("preferences");
-  await choose("Choose genders", ["Woman"]);
+  await page.getByRole("checkbox", { name: "Woman", exact: true }).check();
   await next("upload");
   await page.setInputFiles(
     "input[type=file]",
@@ -35,13 +29,16 @@ export async function onboard(page, account, api) {
   await next("bio");
   await page.fill("textarea[name=bio]", "Temporary VYBE browser check");
   await next("interests");
-  await choose("Choose three to ten interests", ["Art", "Books", "Music"]);
+  for (const name of ["Art", "Books", "Music"]) await button(name).click();
   await next("profession");
   await page.fill("input[name=profession]", "Tester");
   await next("location");
-  await page.fill("input[name=city]", "Vybe QA");
-  await button("Use my location").click();
-  await button("Update location").waitFor();
+  await page.locator("#profile-city").click();
+  await page.getByPlaceholder("Search cities").fill("Pune");
+  await page
+    .getByRole("option", { name: /^Pune\b.*Maharashtra/ })
+    .first()
+    .click();
   await next("range");
   await page.getByLabel("Visible in discovery").click();
   await button("Finish profile").click();

@@ -24,6 +24,10 @@ export async function self(id: string) {
   return {
     ...data,
     verification: user.profile.verification,
+    selfieUrl:
+      user.profile.verification === "pending" && user.profile.proof
+        ? await sign(user.profile.proof)
+        : null,
     urls: await Promise.all(data.photos.map(sign)),
   };
 }
@@ -34,11 +38,12 @@ export async function save(id: string, r: Request) {
     minAge,
     maxAge,
     km,
+    preferredInterest,
     visible,
     ...info
   } = profile.parse(await r.json());
   await owned(id, info.photos);
-  const settings = { genders, minAge, maxAge, km, visible };
+  const settings = { genders, minAge, maxAge, km, visible, preferredInterest };
   await db.transaction(async (tx) => {
     await tx
       .insert(p)

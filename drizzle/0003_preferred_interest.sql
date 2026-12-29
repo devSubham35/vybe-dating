@@ -1,0 +1,1 @@
+ALTER TABLE "preferences" ADD COLUMN "preferredInterest" text DEFAULT 'Any' NOT NULL;

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useAction, useData } from "@/hooks/useApi";
 import { API_ENDPOINTS as E } from "@/api/endpoints";
 import { toast } from "sonner";
+import { inDemo } from "@/lib/demo/mode";
 import type { Order, History, Receipt, Purchase, Management } from "../types";
 const s = E.SUBSCRIPTION,
   keys = [s.HISTORY, E.LIKES.LIST, E.DISCOVER.LIST, E.EXPLORE.LIST];
@@ -26,6 +27,7 @@ export function useCheckout() {
         const query = "?order=" + encodeURIComponent(order.order_id);
         const route = (state: string) =>
           router.replace("/subscription/" + state + query);
+        if (inDemo) return route("payment-success");
         if (!Checkout) {
           toast.error("Razorpay failed to load");
           route("payment-failed");

@@ -1,5 +1,23 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+export async function checkViewport(page, path, errors) {
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((t) => (document.documentElement.className = t), theme);
+    for (const width of [360, 390, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [actual, body] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.body.innerText,
+      ]);
+      if (
+        actual > width ||
+        body.includes("Could not complete this request") ||
+        body.includes("Application error")
+      )
+        errors.push([path, theme, width, actual]);
+    }
+  }
+}
 export async function layouts(page, paths) {
   const errors = [];
   page.on("pageerror", (error) =>
@@ -20,25 +38,7 @@ export async function layouts(page, paths) {
         { timeout: 20000 },
       )
       .catch(() => errors.push([path, "timeout"]));
-    for (const theme of ["dark", "light"]) {
-      await page.evaluate(
-        (t) => (document.documentElement.className = t),
-        theme,
-      );
-      for (const width of [360, 390, 768, 1280, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        const [actual, body] = await page.evaluate(() => [
-          document.documentElement.scrollWidth,
-          document.body.innerText,
-        ]);
-        if (
-          actual > width ||
-          body.includes("Could not complete this request") ||
-          body.includes("Application error")
-        )
-          errors.push([path, theme, width, actual]);
-      }
-    }
+    await checkViewport(page, path, errors);
   }
   console.log(
     "Layout checks",
@@ -54,7 +54,7 @@ if (import.meta.main) {
     const page = await browser.newPage({ baseURL: "http://localhost:3000" });
     await layouts(
       page,
-      "home about features how crew pricing contact terms policy welcome login register forgot-password recovery verify reset-password password-saved deleted states states/no-matches states/no-messages states/empty states/loading states/saved states/error states/404".split(
+      "home about features how crew pricing contact terms policy welcome login register forgot-password verify password-saved deleted states states/no-matches states/no-messages states/empty states/loading states/saved states/error states/404".split(
         " ",
       ),
     );

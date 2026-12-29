@@ -199,6 +199,11 @@ export function Auth({
                 {login ? "Create account" : "Log in"}
               </Link>
             </p>
+            {login && process.env.NODE_ENV === "development" && (
+              <p className={s.switcher}>
+                <a href="/demo">Try with sample data</a>
+              </p>
+            )}
           </div>
         </section>
       </main>
