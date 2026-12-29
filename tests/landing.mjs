@@ -96,11 +96,8 @@ try {
   assert.equal(await button("Show slide 1").getAttribute("aria-pressed"), "true");
   await p.waitForFunction(() => !!document.querySelector("[data-float]").style.transform);
   await p.locator("#plans").evaluate((el) => el.scrollIntoView());
-  await p.waitForFunction(
-    () => !!document.querySelector("#plans article").style.transform,
-    null,
-    { timeout: 2000 },
-  );
+  await p.waitForTimeout(200);
+  assert.equal(await p.locator("#plans article").first().evaluate(el => getComputedStyle(el).transform), "none");
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.waitForFunction(
     () =>
@@ -115,7 +112,7 @@ try {
   assert.equal(await button("Show slide 3").getAttribute("aria-pressed"), "true");
   assert.equal(await hero.locator("[aria-atomic]").getAttribute("aria-live"), "polite");
   console.log(
-    "Mobile menu, carousel, section entrance and reduced motion OK",
+    "Mobile menu, carousel, static sections and reduced motion OK",
   );
   assert.deepEqual(errors, []);
   console.log(

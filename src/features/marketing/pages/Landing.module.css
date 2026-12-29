@@ -64,6 +64,12 @@
 .actions .menu {
   display: none;
 }
+.page > section:not(.hero) {
+  animation: none;
+}
+.header button {
+  transition: none;
+}
 .page .cta {
   background: var(--lime);
   color: #101307;
@@ -72,6 +78,8 @@
   border-radius: 40px;
   justify-content: center;
   font-weight: 680;
+}
+.hero .cta {
   transition:
     transform 0.2s,
     background 0.2s;
@@ -79,6 +87,8 @@
 .page .cta:hover {
   opacity: 1;
   background: #e1ff80;
+}
+.hero .cta:hover {
   transform: translateY(-2px);
 }
 .hero {

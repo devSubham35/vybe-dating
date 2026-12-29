@@ -3,13 +3,28 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type TouchEvent,
 } from "react";
 import { useInView } from "framer-motion";
 import { gsap } from "gsap";
 import { useMascotMotion } from "./useMascotMotion";
 
-export function useHeroCarousel(count: number, disabled: boolean) {
+const preference = "(prefers-reduced-motion: reduce)";
+
+function subscribe(update: () => void) {
+  const query = window.matchMedia(preference);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
+
+export function useHeroCarousel(count: number, menuOpen: boolean) {
+  const reducedMotion = useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(preference).matches,
+    () => true,
+  );
+  const disabled = reducedMotion || menuOpen;
   const root = useMascotMotion();
   const inView = useInView(root, { amount: 0.25 });
   const [active, setActive] = useState(0);

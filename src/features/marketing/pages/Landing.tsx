@@ -1,8 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useRecheckSessionOnRestore } from "@/features/auth/hooks/useRecheckSessionOnRestore";
-import { motion } from "framer-motion";
-import { useLandingMotion } from "../components/useLandingMotion";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -63,15 +61,13 @@ const steps = [
 ];
 export default function Landing() {
   useRecheckSessionOnRestore();
-  const { page, disabled } = useLandingMotion();
   const [menu, setMenu] = useState(false);
   const { root, active, setActive, auto, interactions } = useHeroCarousel(
     slides.length,
-    disabled || menu,
+    menu,
   );
   return (
     <main
-      ref={page}
       id="top"
       className={s.page}
       onKeyDown={(e) => {
@@ -79,19 +75,9 @@ export default function Landing() {
       }}
     >
       <header className={s.header}>
-        <div className={s.wrap} data-reveal="header">
+        <div className={s.wrap}>
           <Logo />
-          <motion.nav
-            initial={false}
-            animate={
-              menu && !disabled
-                ? { clipPath: ["inset(0 0 100%)", "inset(0 0 0%)"] }
-                : { clipPath: "none" }
-            }
-            transition={{
-              duration: menu && !disabled ? 0.23 : 0,
-              ease: "easeOut",
-            }}
+          <nav
             aria-label="Main"
             id="landing-nav"
             className={menu ? s.expanded : ""}
@@ -104,7 +90,7 @@ export default function Landing() {
             <a href="#plans">
               <Crown size={17} /> VYBE Pro
             </a>
-          </motion.nav>
+          </nav>
           <div className={s.actions}>
             <Theme />
             <Link href="/login">Log in</Link>
@@ -119,14 +105,7 @@ export default function Landing() {
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
-              <motion.span
-                key={String(menu)}
-                initial={disabled ? false : { rotate: -60, scale: 0.75 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{ duration: 0.2 }}
-              >
-                {menu ? <X /> : <Menu />}
-              </motion.span>
+              {menu ? <X /> : <Menu />}
             </button>
           </div>
         </div>
@@ -283,7 +262,7 @@ export default function Landing() {
         </div>
       </section>
       <section className={s.wrap} id="steps">
-        <div className={s.heading} data-reveal="copy">
+        <div className={s.heading}>
           <h2>How it works</h2>
           <img src="/assets/mascots/pip.webp" alt="" width="76" height="76" />
           <Link href="/how">
@@ -292,7 +271,7 @@ export default function Landing() {
         </div>
         <div className={s.cards}>
           {steps.map(({ mascot, title, text }, i) => (
-            <article key={title} data-reveal="card" data-order={i}>
+            <article key={title}>
               <div>
                 <img
                   src={"/assets/mascots/" + mascot + ".webp"}
@@ -308,7 +287,7 @@ export default function Landing() {
           ))}
         </div>
       </section>
-      <LandingSections paused={disabled} />
+      <LandingSections />
     </main>
   );
 }
