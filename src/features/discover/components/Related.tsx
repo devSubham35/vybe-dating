@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Pending } from "@/components/shared/Pending";
-import { ArrowRight, Heart, MapPin, Zap } from "lucide-react";
+import { ArrowRight, ChevronRight, Heart, MapPin, Zap } from "lucide-react";
 import { useMatches } from "@/features/matches/hooks/useMatches";
 import { useData } from "@/hooks/useApi";
 import { API_ENDPOINTS as E } from "@/api/endpoints";
@@ -10,8 +10,8 @@ export function Related() {
     nearby = useData<Suggestions>(E.EXPLORE.LIST, "?page=0&sort=Nearby");
   return (
     <aside className="stack min-w-0">
-      <div className="divide-y rounded-3xl border bg-card px-5">
-        <section className="stack py-5">
+      <div className="stack">
+        <section className="panel stack">
           <div className="row justify-between">
             <h2 className="flex items-center gap-2 text-lg tracking-tight">
               <Heart className="size-4 text-accent-foreground" />
@@ -21,15 +21,20 @@ export function Related() {
               View all
             </Link>
           </div>
-          <div className="row">
+          <div className="flex flex-wrap gap-4">
             {matches.isPending && <Pending layout="avatars" />}
             {matches.data?.slice(0, 3).map((m) => (
-              <Link key={m.matchId} href={"/messages/" + m.matchId}>
+              <Link
+                key={m.matchId}
+                href={"/messages/" + m.matchId}
+                className="grid w-16 justify-items-center gap-2 text-sm hover:text-accent-foreground"
+              >
                 <img
                   src={m.person.images[0]}
-                  alt={m.person.name}
-                  className="size-14 rounded-full object-cover"
+                  alt=""
+                  className="size-14 rounded-full object-cover ring-1 ring-accent-foreground/50 ring-offset-2 ring-offset-card"
                 />
+                <span className="max-w-full truncate">{m.person.name}</span>
               </Link>
             ))}
             {matches.data?.length === 0 && (
@@ -47,7 +52,7 @@ export function Related() {
             )}
           </div>
         </section>
-        <section className="stack py-5">
+        <section className="panel stack">
           <div className="row justify-between">
             <h2 className="flex items-center gap-2 text-lg tracking-tight">
               <MapPin className="size-4 text-accent-foreground" />
@@ -62,21 +67,24 @@ export function Related() {
             <Link
               key={p.id}
               href={"/explore?sort=Nearby&q=" + encodeURIComponent(p.name)}
-              className="flex min-w-0 items-center gap-3 hover:text-accent-foreground"
+              className="group -mx-2 -my-1 flex min-w-0 items-center gap-3 rounded-xl px-2 py-1 hover:bg-muted hover:text-accent-foreground"
             >
               <img
                 src={p.images[0]}
                 alt=""
-                className="size-12 shrink-0 object-cover rounded-full"
+                className="size-11 shrink-0 object-cover rounded-2xl"
               />
-              <span className="truncate">
+              <span className="flex-1 truncate font-semibold">
                 {p.name}, {p.age}
                 <br />
-                <small>
-                  {p.city}
-                  {p.distance ? " · within " + p.distance + " km" : ""}
-                </small>
+                <small className="font-normal">{p.city}</small>
               </span>
+              {p.distance ? (
+                <small className="text-xs tabular-nums">
+                  Within {p.distance} km
+                </small>
+              ) : null}
+              <ChevronRight className="size-4 text-muted-foreground group-hover:text-accent-foreground" />
             </Link>
           ))}
           {nearby.data?.length === 0 && (
@@ -100,12 +108,17 @@ export function Related() {
           )}
         </section>
       </div>
-      <section className="grid gap-3 rounded-3xl border border-accent-foreground/20 bg-accent-foreground/5 p-5">
+      <section className="relative grid gap-3 rounded-3xl border border-accent-foreground/20 bg-gradient-to-br from-accent-foreground/10 to-card p-5">
+        <img
+          src="/assets/mascots/onyx.webp"
+          alt=""
+          className="absolute top-1/2 right-3 hidden size-24 -translate-y-1/2 object-contain sm:block"
+        />
         <h2 className="flex items-center gap-2 text-lg tracking-tight">
           <Zap className="size-4 text-accent-foreground" />
           Boost your profile
         </h2>
-        <p className="text-sm leading-relaxed">
+        <p className="text-sm leading-relaxed sm:pr-24">
           Get priority in discovery for 30 minutes each week with Pro.
         </p>
         <Link

@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Results } from "@/components/shared/Results";
 import { Pending } from "@/components/shared/Pending";
@@ -129,25 +129,25 @@ export default function Profile() {
                         />
                         Interests
                       </h2>
-                      <Dialog
+                      <Sheet
                         open={editingInterests}
                         onOpenChange={setEditingInterests}
                       >
-                        <DialogTrigger
+                        <SheetTrigger
                           type="button"
                           aria-label="Edit interests"
                           className="flex items-center gap-1.5 py-1 text-sm font-semibold text-accent-foreground"
                         >
                           <Pencil aria-hidden className="size-3.5" />
                           Edit
-                        </DialogTrigger>
-                        <DialogContent
+                        </SheetTrigger>
+                        <SheetContent
                           aria-describedby={undefined}
-                          className="max-h-[92dvh] overflow-y-auto rounded-3xl bg-card p-4 sm:max-w-xl sm:p-5"
+                          className="w-full overflow-y-auto overscroll-contain bg-card p-5 sm:max-w-xl sm:p-6 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-secondary"
                         >
-                          <DialogTitle className="text-xl">
+                          <SheetTitle className="pr-12 text-xl">
                             Your interests
-                          </DialogTitle>
+                          </SheetTitle>
                           <Setup
                             step="edit-interests"
                             editing
@@ -155,8 +155,8 @@ export default function Profile() {
                             initial={{ data, urls: data.urls }}
                             onClose={() => setEditingInterests(false)}
                           />
-                        </DialogContent>
-                      </Dialog>
+                        </SheetContent>
+                      </Sheet>
                     </div>
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {data.interests.map((interest) => {

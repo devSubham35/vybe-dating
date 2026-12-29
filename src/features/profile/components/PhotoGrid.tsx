@@ -107,7 +107,6 @@ export function PhotoGrid({
                 aria-label={
                   first ? "Cover" : "Make photo " + (index + 1) + " the cover"
                 }
-                title={first ? "Cover" : "Make cover"}
                 onClick={() =>
                   update([photo, ...photos.filter((p) => p !== photo)])
                 }

@@ -70,8 +70,7 @@ Each entry maps the supplied design inventory to a running application URL. Sign
 | Notifications         | [/settings/alerts](http://localhost:3000/settings/alerts)               |
 | Security              | [/settings/security](http://localhost:3000/settings/security)           |
 | Blocked               | [/settings/blocked](http://localhost:3000/settings/blocked)             |
-| Report                | `/report/[id]`                                                          |
-| Reported              | `/reported/[id]`                                                        |
+| Report and confirmation | Safety menu dialog |
 | Help                  | [/settings/help](http://localhost:3000/settings/help)                   |
 | Logout                | [/settings/logout](http://localhost:3000/settings/logout)               |
 | Delete account        | [/settings/delete](http://localhost:3000/settings/delete)               |

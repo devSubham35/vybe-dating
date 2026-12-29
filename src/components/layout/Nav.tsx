@@ -52,16 +52,10 @@ function AccountSummary() {
         )}
       </span>
       <span className="min-w-0">
-        <span
-          className="block truncate text-sm font-semibold group-hover:underline"
-          title={name}
-        >
+        <span className="block truncate text-sm font-semibold group-hover:underline">
           {name}
         </span>
-        <span
-          className="block truncate text-xs text-muted-foreground"
-          title={email}
-        >
+        <span className="block truncate text-xs text-muted-foreground">
           {email}
         </span>
       </span>

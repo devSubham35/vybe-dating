@@ -1,6 +1,6 @@
 import { and, eq, desc, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "@/lib/db";
-import { matches as m, messages } from "@/lib/db/tables";
+import { matches as m, messages, profiles } from "@/lib/db/tables";
 import { ApiError, offset, params } from "@/lib/http";
 import { match } from "./schemas/match";
 import { people } from "../discover/service";
@@ -9,6 +9,7 @@ export async function list(id: string, r: Request) {
   const key = params(r).matchId;
   const selected = key ? match.parse({ matchId: key }).matchId : undefined;
   const inbox = params(r).inbox === "1";
+  const search = inbox && params(r).q?.trim().slice(0, 80);
   const latest = db
     .select({
       messageId: messages.id,
@@ -30,6 +31,7 @@ export async function list(id: string, r: Request) {
         body: latest.body,
         sender: latest.sender,
         readAt: latest.readAt,
+        sentAt: latest.sentAt,
       },
     })
     .from(m)
@@ -39,6 +41,11 @@ export async function list(id: string, r: Request) {
         or(eq(m.a, id), eq(m.b, id)),
         isNull(m.ended),
         selected ? eq(m.id, selected) : undefined,
+        search
+          ? sql`exists (select 1 from ${profiles}
+              where ${profiles.userId} = case when ${m.a} = ${id} then ${m.b} else ${m.a} end
+              and strpos(lower(${profiles.name}), lower(${search})) > 0)`
+          : undefined,
       ),
     )
     .orderBy(desc(sql`coalesce(${latest.sentAt}, ${m.createdAt})`), desc(m.id))
@@ -52,6 +59,7 @@ export async function list(id: string, r: Request) {
     const person = members.find((p) => p.id === v.a || p.id === v.b);
     const preview = latest && {
       text: latest.body || "Photo",
+      sentAt: latest.sentAt,
       unreadId:
         latest.sender !== id && !latest.readAt ? latest.messageId : null,
     };

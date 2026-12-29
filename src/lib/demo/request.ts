@@ -86,7 +86,8 @@ function handle(
         ? { data: self, urls: self.urls }
         : {
             ...self,
-            selfieUrl: self.verification === "pending" ? media[s.selfieKey] : null,
+            selfieUrl:
+              self.verification === "pending" ? media[s.selfieKey] : null,
           };
     case E.PROFILE.UPLOAD: {
       const key = demoViewer.id + "/" + crypto.randomUUID() + ".webp";
@@ -187,6 +188,11 @@ function handle(
       }
       return threads
         .filter((t) => !q.has("matchId") || t.matchId === q.get("matchId"))
+        .filter((t) =>
+          t.person.name
+            .toLowerCase()
+            .includes((q.get("q") || "").toLowerCase()),
+        )
         .map(({ messages, ...match }) => {
           const last = messages.at(-1);
           return {
@@ -194,6 +200,7 @@ function handle(
             preview: last
               ? {
                   text: last.body || "Photo",
+                  sentAt: last.createdAt,
                   unreadId:
                     last.sender !== demoViewer.id && !last.readAt
                       ? last.id

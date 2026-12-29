@@ -5,8 +5,10 @@ export type Layout =
   | "page"
   | "discover"
   | "explore"
+  | "sentCards"
   | "person"
   | "cards"
+  | "matches"
   | "avatars"
   | "nearby"
   | "profile"
@@ -108,22 +110,6 @@ function People({
   );
 }
 
-function Person() {
-  return (
-    <div className="stack gap-3 rounded-3xl border bg-card p-3">
-      <Portrait className="w-full aspect-[4/5] max-h-[53svh] rounded-2xl" />
-      <Skeleton className="h-3 w-1/3" />
-      <Skeleton className="h-3 w-5/6" />
-      <Chips />
-      <div className="flex items-center justify-center gap-3">
-        <Skeleton className="size-14" />
-        <Skeleton className="size-14" />
-        <Skeleton className="size-14 bg-accent-foreground/10" />
-      </div>
-    </div>
-  );
-}
-
 function Fields({ count = 3 }: { count?: number }) {
   return (
     <div className="stack">
@@ -159,11 +145,19 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
     case "explore":
       return (
         <div className="stack gap-5 sm:gap-6">
-          <Skeleton className="h-8 w-44 my-1 rounded-xl sm:h-10 bg-foreground/[0.13]" />
-          <div className="grid gap-2 sm:gap-3 grid-cols-[1fr_6rem] md:grid-cols-[1fr_190px_6rem]">
-            <Skeleton className="h-[46px] rounded-xl col-span-2 md:col-span-1" />
-            <Skeleton className="h-[46px] rounded-xl" />
-            <Skeleton className="h-[46px] rounded-xl" />
+          <div
+            className={
+              layout === "explore"
+                ? "stack gap-5 sm:gap-6"
+                : "grid items-center gap-5 xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-10"
+            }
+          >
+            <Skeleton className="h-8 w-44 my-1 rounded-xl sm:h-10 bg-foreground/[0.13]" />
+            <div className="grid gap-2 sm:gap-3 grid-cols-[1fr_6rem] md:grid-cols-[1fr_190px_6rem]">
+              <Skeleton className="h-[46px] rounded-xl col-span-2 md:col-span-1" />
+              <Skeleton className="h-[46px] rounded-xl" />
+              <Skeleton className="h-[46px] rounded-xl" />
+            </div>
           </div>
           {layout === "explore" ? (
             <>
@@ -188,18 +182,39 @@ export function LoadingLayout({ layout }: { layout: Layout }) {
         </div>
       );
     case "cards":
+    case "sentCards":
+      return (
+        <div className="compact-profile-grid">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="flex aspect-[5/7] min-h-56 w-full min-w-0 flex-col justify-end gap-2 rounded-[20px] border bg-card pb-3"
+            >
+              <Skeleton className="ml-3 h-5 w-1/2" />
+              <Skeleton className="ml-3 h-3 w-2/3" />
+              <Skeleton className="ml-3 h-3 w-1/3" />
+              {layout === "cards" && (
+                <div className="flex justify-center gap-1 pt-2 sm:gap-4">
+                  {[0, 1, 2].map((j) => (
+                    <Skeleton key={j} className="size-10 rounded-full" />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    case "matches":
       return (
         <div className="gridcards">
           {[0, 1, 2].map((i) => (
-            <Person key={i} />
+            <Portrait key={i} className="min-h-[30rem] rounded-3xl" />
           ))}
         </div>
       );
     case "person":
       return (
-        <div className="max-w-md mx-auto w-full">
-          <Person />
-        </div>
+        <Portrait className="min-h-[clamp(32rem,69svh,42rem)] w-full rounded-3xl" />
       );
     case "avatars":
       return (

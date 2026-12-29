@@ -71,13 +71,6 @@ export const states = {
     "/discover",
     "Start discovering",
   ],
-  reported: [
-    "bloom",
-    "Report received.",
-    "Our moderation team can now review your report.",
-    "/discover",
-    "Back to Discover",
-  ],
 } as const;
 export function Feedback({
   state,

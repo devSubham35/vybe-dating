@@ -35,10 +35,7 @@ export function LogoutDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger
-        className={className}
-        title={iconOnly ? "Log out" : undefined}
-      >
+      <DialogTrigger className={className}>
         <LogOut size={18} aria-hidden />
         <span className={iconOnly ? "sr-only" : undefined}>Log out</span>
       </DialogTrigger>

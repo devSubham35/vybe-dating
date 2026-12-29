@@ -13,9 +13,9 @@ export default async function Dashboard({
   if (user.banned) return <p>Account suspended.</p>;
   return (
     <AuthProvider value={user}>
-      <div className="lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+      <div className="lg:grid lg:grid-cols-[245px_minmax(0,1fr)] max-lg:has-[[data-inbox]]:grid max-lg:has-[[data-inbox]]:h-dvh max-lg:has-[[data-inbox]]:grid-rows-[auto_minmax(0,1fr)]">
         <Nav />
-        <main className="p-5 md:p-10 w-full max-w-6xl mx-auto">
+        <main className="p-5 md:p-10 w-full max-w-6xl mx-auto has-[[data-inbox]]:max-w-none max-lg:has-[[data-inbox]]:flex max-lg:has-[[data-inbox]]:flex-col max-lg:has-[[data-inbox]]:p-3">
           {user === demoViewer && (
             <div className="row mb-5 rounded-xl bg-secondary px-4 py-3 text-sm">
               <strong className="mr-auto">Demo · Sample data</strong>

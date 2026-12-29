@@ -4,7 +4,7 @@ import { useSettings } from "@/features/settings/hooks/useSettings";
 import { useReview } from "@/features/likes/hooks/useLikes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { FunnelX, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Results, Pager } from "@/components/shared/Results";
 import { Pending } from "@/components/shared/Pending";
 import { ProfileSort } from "../components/ProfileSort";
@@ -42,77 +42,104 @@ export default function Discover({ explore = false }: { explore?: boolean }) {
     (key) => !["q", "sort", "page"].includes(key),
   ).length;
   const searching = !!params.get("q") || filterCount > 0;
+  function applyFilters(next: URLSearchParams) {
+    for (const key of ["sort", "q"])
+      if (params.has(key)) next.set(key, params.get(key)!);
+    apply(next);
+    set(false);
+  }
   function clearSearch() {
     resetSearch((v) => v + 1);
     apply(new URLSearchParams());
   }
   return (
     <section className="grid min-w-0 grid-cols-1 gap-5 sm:gap-6">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-4xl sm:text-5xl">
-          {explore ? "Explore" : "Discover"}
-        </h1>
-        {searching && !!query.data?.length && (
-          <button
-            type="button"
-            className="flex items-center gap-1.5 py-2 text-sm font-semibold text-accent-foreground hover:underline"
-            onClick={clearSearch}
-          >
-            <X className="size-4" />
-            Clear all
-          </button>
-        )}
-      </header>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_190px_auto] gap-2 sm:gap-3 [&>form]:col-span-full md:[&>form]:col-span-1 [&>button]:rounded-xl">
-        <Search
-          key={searchVersion}
-          loading={query.isLoading}
-          query={params.get("q") || ""}
-          onSearch={(value) => update("q", value)}
-        />
-        <ProfileSort value={sort} onChange={(value) => update("sort", value)} />
-        <Dialog open={open} onOpenChange={set}>
-          <DialogTrigger asChild>
-            <Button className="min-h-[46px]" variant="outline">
-              <SlidersHorizontal /> Filters
-              {filterCount > 0 && (
-                <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
-                  {filterCount}
-                </span>
-              )}
-            </Button>
-          </DialogTrigger>
-          <DialogContent
-            className="max-h-[92dvh] gap-0 overflow-y-auto overscroll-contain rounded-3xl bg-card p-0 sm:max-w-[34rem] [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-secondary"
-            onOpenAutoFocus={(event) => {
-              event.preventDefault();
-              if (event.target instanceof HTMLElement)
-                event.target.querySelector("h2")?.focus();
-            }}
-          >
-            <header className="px-4 pt-5 sm:px-6 sm:pt-6">
-              <DialogTitle
-                tabIndex={-1}
-                className="flex items-center gap-2.5 text-2xl font-bold outline-none"
+      <div
+        className={
+          explore
+            ? "stack gap-5 sm:gap-6"
+            : "grid items-center gap-5 xl:grid-cols-[auto_minmax(0,1fr)] xl:gap-10"
+        }
+      >
+        <header className="flex items-center justify-between gap-2">
+          <h1 className="text-4xl sm:text-5xl">
+            {explore ? "Explore" : "Discover"}
+          </h1>
+          {(explore ? params.get("q") : searching) && !!query.data?.length && (
+            <button
+              type="button"
+              className="flex items-center gap-1.5 py-2 text-sm font-semibold text-accent-foreground hover:underline"
+              onClick={clearSearch}
+            >
+              <X className="size-4" />
+              Clear all
+            </button>
+          )}
+        </header>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_190px_auto] gap-2 sm:gap-3 [&>form]:col-span-full md:[&>form]:col-span-1 [&>button]:!rounded-xl">
+          <Search
+            key={searchVersion}
+            loading={query.isLoading}
+            query={params.get("q") || ""}
+            onSearch={(value) => update("q", value)}
+          />
+          <ProfileSort
+            value={sort}
+            onChange={(value) => update("sort", value)}
+          />
+          <div className="flex gap-2 sm:gap-3">
+            <Dialog open={open} onOpenChange={set}>
+              <DialogTrigger asChild>
+                <Button className="min-h-[46px] rounded-xl" variant="outline">
+                  <SlidersHorizontal />{" "}
+                  <span className={explore ? "max-[400px]:sr-only" : undefined}>
+                    Filters
+                  </span>
+                  {filterCount > 0 && (
+                    <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+                      {filterCount}
+                    </span>
+                  )}
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                className="max-h-[92dvh] gap-0 overflow-y-auto overscroll-contain rounded-3xl bg-card p-0 sm:max-w-[34rem] [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-secondary"
+                onOpenAutoFocus={(event) => {
+                  event.preventDefault();
+                  if (event.target instanceof HTMLElement)
+                    event.target.querySelector("h2")?.focus();
+                }}
               >
-                <SlidersHorizontal className="size-5 text-accent-foreground" />
-                Filters
-              </DialogTitle>
-              <DialogDescription className="mt-2">
-                Leave age or distance blank to use your saved preferences.
-              </DialogDescription>
-            </header>
-            <Filters
-              params={params}
-              apply={(next) => {
-                for (const key of ["sort", "q"])
-                  if (params.has(key)) next.set(key, params.get(key)!);
-                apply(next);
-                set(false);
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+                <header className="px-4 pt-5 sm:px-6 sm:pt-6">
+                  <DialogTitle
+                    tabIndex={-1}
+                    className="flex items-center gap-2.5 text-2xl font-bold outline-none"
+                  >
+                    <SlidersHorizontal className="size-5 text-accent-foreground" />
+                    Filters
+                  </DialogTitle>
+                  <DialogDescription className="mt-2">
+                    Leave age or distance blank to use your saved preferences.
+                  </DialogDescription>
+                </header>
+                <Filters params={params} apply={applyFilters} />
+              </DialogContent>
+            </Dialog>
+            {explore && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Clear filters"
+                disabled={filterCount === 0}
+                className="size-[46px] !rounded-xl enabled:text-accent-foreground"
+                onClick={() => applyFilters(new URLSearchParams())}
+              >
+                <FunnelX aria-hidden />
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
       {explore && (
         <div
@@ -159,12 +186,15 @@ export default function Discover({ explore = false }: { explore?: boolean }) {
                   <>
                     {data.length ? (
                       <div
-                        className={
-                          explore ? "gridcards" : "max-w-md mx-auto w-full"
-                        }
+                        className={explore ? "compact-profile-grid" : "w-full"}
                       >
                         {data.slice(0, explore ? 20 : 1).map((p) => (
-                          <PersonCard person={p} key={p.id} />
+                          <PersonCard
+                            featured={!explore}
+                            compact={explore}
+                            person={p}
+                            key={p.id}
+                          />
                         ))}
                       </div>
                     ) : (

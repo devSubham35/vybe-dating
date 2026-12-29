@@ -10,11 +10,13 @@ const { CHAT, STARTER, TYPING } = E.MESSAGES;
 export function useChat(matchId: string) {
   const [page, setPage] = useState(0),
     [typing, show] = useState(false);
-  const { field, watch, handleSubmit, setValue, reset, error } =
+  const [preview, setPreview] = useState<string>();
+  const { field, watch, handleSubmit, setValue, getValues, reset, error } =
     useValidatedForm(composer, { defaultValues: { body: "" } });
   const text = watch("body"),
     photo = watch("image");
   function attach(file?: Photo) {
+    setPreview(file?.url);
     setValue("image", file?.key, { shouldValidate: true });
   }
   const last = useRef(0),
@@ -61,6 +63,7 @@ export function useChat(matchId: string) {
       {
         onSuccess: () => {
           reset();
+          setPreview(undefined);
           setPage(0);
         },
       },
@@ -68,7 +71,7 @@ export function useChat(matchId: string) {
   });
   async function suggest() {
     const response = await starter.refetch();
-    if (response.data)
+    if (response.isSuccess && !getValues("body").trim())
       setValue("body", response.data.prompt, { shouldValidate: true });
   }
   return {
@@ -77,6 +80,8 @@ export function useChat(matchId: string) {
     page,
     setPage,
     photo,
+    preview,
+    suggesting: starter.isFetching,
     attach,
     submit,
     input: field("body", { onChange: notifyTyping }),

@@ -540,7 +540,6 @@ export function Setup(props: SetupProps) {
           <Link
             href="/profile"
             aria-label="Back to profile"
-            title="Back to profile"
             className="grid size-11 shrink-0 place-items-center rounded-full border bg-card transition-colors hover:bg-secondary hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <ArrowLeft aria-hidden className="size-5" />

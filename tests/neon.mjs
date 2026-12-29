@@ -285,8 +285,6 @@ try {
       "settings/alerts",
       "settings/security",
       "settings/blocked",
-      "report/" + accounts[1].id,
-      "reported/" + accounts[1].id,
       "settings/help",
       "settings/logout",
       "settings/delete",

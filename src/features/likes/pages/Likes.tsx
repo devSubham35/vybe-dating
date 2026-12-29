@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import { Compass, Crown, Heart, LockKeyhole, Send } from "lucide-react";
+import { Compass, Crown, Heart, LockKeyhole, Send, Star } from "lucide-react";
 import { Results, Pager } from "@/components/shared/Results";
 import { Button } from "@/components/ui/button";
 import { PersonCard } from "@/features/discover/components/PersonCard";
@@ -121,7 +121,7 @@ function LikeList({ received }: { received: boolean }) {
   const [page, setPage] = useState(0);
   const query = useLikes(received ? "received" : "sent", page);
   return (
-    <Results query={query} layout="cards">
+    <Results query={query} layout={received ? "cards" : "sentCards"}>
       {(data) => {
         if (data.locked || (!page && !data.people.length))
           return (
@@ -133,13 +133,19 @@ function LikeList({ received }: { received: boolean }) {
         return (
           <>
             {data.people.length ? (
-              <div className="gridcards">
+              <div className="compact-profile-grid">
                 {data.people.map((person) => (
                   <PersonCard
                     key={person.id}
                     person={person}
+                    compact
                     actions={received}
-                  />
+                  >
+                    <LikeBadge
+                      received={received}
+                      superLike={person.kind === "super"}
+                    />
+                  </PersonCard>
                 ))}
               </div>
             ) : (
@@ -150,5 +156,34 @@ function LikeList({ received }: { received: boolean }) {
         );
       }}
     </Results>
+  );
+}
+
+function LikeBadge({
+  received,
+  superLike,
+}: {
+  received: boolean;
+  superLike: boolean;
+}) {
+  const Icon = superLike ? Star : Heart;
+  const label = superLike
+    ? received
+      ? "Super Like"
+      : "Super Like sent"
+    : received
+      ? "Likes you"
+      : "Like sent";
+  return (
+    <span className="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-black/60 p-2 text-xs font-semibold backdrop-blur-md sm:left-3 sm:right-auto sm:top-3 sm:px-3">
+      <Icon
+        aria-hidden
+        className={
+          "size-4 fill-current " +
+          (superLike ? "text-violet-300" : "text-[#d4ff45]")
+        }
+      />
+      <span className="max-sm:sr-only">{label}</span>
+    </span>
   );
 }

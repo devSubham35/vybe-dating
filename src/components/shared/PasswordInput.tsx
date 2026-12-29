@@ -32,7 +32,6 @@ export function PasswordInput({
       <button
         type="button"
         aria-label={label}
-        title={label}
         aria-controls={id}
         disabled={props.disabled}
         className="absolute right-1 grid size-11 place-items-center rounded-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"

@@ -3,18 +3,18 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { format, addDays, addMinutes, isFuture } from "date-fns";
-import { Screen } from "@/components/shared/Screen";
+import { ArrowRight, BadgeCheck, CircleAlert, Clock3 } from "lucide-react";
 import { Results } from "@/components/shared/Results";
 import { Button } from "@/components/ui/button";
 import { useMembership, useManage, usePayment } from "../hooks/useSubscription";
 import {
   ArrowLeft,
+  CirclePlus,
   Crown,
   Heart,
   MessageCircle,
   ReceiptText,
   SlidersHorizontal,
-  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -47,15 +47,14 @@ const benefits = {
     { icon: Users, title: "Verified profiles", detail: "Filter by status" },
   ],
   Pro: [
-    { icon: Sparkles, title: "Plus benefits", detail: "All included" },
+    { icon: CirclePlus, title: "Plus benefits", detail: "All included" },
     { icon: Heart, title: "Incoming likes", detail: "See who likes you" },
     { icon: Zap, title: "Weekly boost", detail: "30 minutes" },
   ],
 };
 
 function Membership({ data: d }: { data: History }) {
-  const manage = useManage(),
-    [confirm, set] = useState(false);
+  const manage = useManage();
   const next = d.boostedAt && addDays(d.boostedAt, 7);
   return (
     <>
@@ -125,54 +124,19 @@ function Membership({ data: d }: { data: History }) {
       <Plans data={d} />
       {d.active && d.payments.length > 0 && (
         <section>
-          <h2 className="mb-4 text-xl tracking-tight">Recent payments</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-2xl tracking-tight">Recent payments</h2>
+            <Link
+              href="/subscription/history"
+              className="flex items-center gap-1.5 py-2 text-sm font-semibold text-accent-foreground"
+            >
+              View all <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
           <PaymentList payments={d.payments.slice(0, 3)} />
         </section>
       )}
-      {d.active && (
-        <div
-          id="manage-membership"
-          className={
-            confirm ? "panel flex flex-wrap gap-3" : "justify-self-start"
-          }
-        >
-          {confirm ? (
-            <>
-              <p className="w-full" role="alert">
-                Switching to Free ends your prepaid access immediately. This
-                cannot be undone.
-              </p>
-              <Button
-                disabled={manage.isPending}
-                variant="destructive"
-                onClick={() =>
-                  manage.mutate(
-                    { action: "cancel" },
-                    { onSuccess: () => set(false) },
-                  )
-                }
-              >
-                Switch to Free now
-              </Button>
-              <Button
-                disabled={manage.isPending}
-                variant="outline"
-                onClick={() => set(false)}
-              >
-                Keep membership
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="ghost"
-              className="text-muted-foreground"
-              onClick={() => set(true)}
-            >
-              Cancel membership
-            </Button>
-          )}
-        </div>
-      )}
+
     </>
   );
 }
@@ -182,8 +146,32 @@ function PaymentStatus({ failed }: { failed: boolean }) {
   return (
     <Results query={query} layout="billing">
       {() => (
-        <div className="panel stack">
-          <h2>
+        <section className="mx-auto mt-6 grid w-full max-w-lg justify-items-center gap-5 rounded-3xl border bg-card p-5 text-center sm:mt-12 sm:p-9">
+          <div className="relative">
+            <img
+              src={
+                "/assets/mascots/" +
+                (row?.paidAt
+                  ? "bloom"
+                  : row?.failedAt || failed
+                    ? "quiz"
+                    : "tock") +
+                ".webp"
+              }
+              className="size-28"
+              alt=""
+            />
+            <span className="absolute bottom-0 right-0 rounded-full bg-card p-1">
+              {row?.paidAt ? (
+                <BadgeCheck className="size-8 text-accent-foreground" />
+              ) : row?.failedAt || failed ? (
+                <CircleAlert className="size-8 text-rose-400" />
+              ) : (
+                <Clock3 className="size-8 text-muted-foreground" />
+              )}
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl" role="status">
             {row?.paidAt
               ? "Payment received"
               : row?.failedAt
@@ -193,21 +181,52 @@ function PaymentStatus({ failed }: { failed: boolean }) {
                   : row
                     ? "Awaiting confirmation"
                     : "No payment selected"}
-          </h2>
-          <p>
-            {row?.paidAt
-              ? "VYBE " + row.plan + " · ₹" + row.amount / 100
-              : row && !row.failedAt
+          </h1>
+          {row && (
+            <dl className="grid w-full gap-3 rounded-2xl border bg-background/50 p-4 text-left text-sm">
+              {[
+                ["Plan", "VYBE " + row.plan],
+                ["Billing period", row.months === 12 ? "Annual" : "Monthly"],
+                [
+                  row.paidAt ? "Paid on" : "Order date",
+                  format(row.paidAt || row.createdAt, "d MMM yyyy, h:mm a"),
+                ],
+                [
+                  row.paidAt ? "Amount paid" : "Order amount",
+                  "₹" + (row.amount / 100).toLocaleString("en-IN"),
+                ],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex justify-between gap-3 last:border-t last:pt-3"
+                >
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-right font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {!row?.paidAt && (
+            <p className="text-sm">
+              {row && !row.failedAt
                 ? "Check billing history before paying again. Access begins only after capture."
                 : "No new membership has been confirmed."}
-          </p>
-          <Link href="/subscription/history">Billing history →</Link>
-          <Button asChild>
+            </p>
+          )}
+          <Button asChild className="w-full">
             <Link href={row?.paidAt ? "/subscription" : "/subscription#plans"}>
               {row?.paidAt ? "View subscription" : "Compare plans"}
+              <ArrowRight />
             </Link>
           </Button>
-        </div>
+          <Link
+            className="flex items-center gap-2 text-sm font-medium hover:underline"
+            href="/subscription/history"
+          >
+            <ReceiptText size={16} />
+            Billing history
+          </Link>
+        </section>
       )}
     </Results>
   );
@@ -248,23 +267,7 @@ export function Billing({ screen }: { screen: keyof typeof titles }) {
         )}
       </section>
     );
-  return (
-    <Screen
-      title={titles[screen]}
-      mascot={
-        screen === "paying"
-          ? "tock"
-          : screen === "payment-success"
-            ? "bloom"
-            : screen === "payment-failed"
-              ? "quiz"
-              : "onyx"
-      }
-    >
-      <PaymentStatus failed={screen === "payment-failed"} />
-      <Link href="/subscription">Subscription →</Link>
-    </Screen>
-  );
+  return <PaymentStatus failed={screen === "payment-failed"} />;
 }
 function Summary({
   screen,
