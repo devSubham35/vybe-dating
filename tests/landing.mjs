@@ -78,6 +78,45 @@ try {
   await p.waitForURL("**/home#top", { timeout: 3000 });
   await p.getByRole("link", { name: "Get started free" }).click();
   await p.waitForURL("**/register");
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.goto("/home");
+  await button("Open navigation").click();
+  await p.getByRole("navigation", { name: "Main" }).waitFor();
+  await button("Close navigation").click();
+  await button("Next slide").click();
+  assert.equal(await button("Pause animations").count(), 0);
+  assert.equal(await button("Show slide 2").getAttribute("aria-pressed"), "true");
+  const hero = p.locator('[aria-roledescription="carousel"]');
+  const heroHeight = await hero.evaluate((el) => el.offsetHeight);
+  await p.locator('[aria-label="Show slide 3"][aria-pressed="true"]').waitFor({
+    timeout: 7000,
+  });
+  assert.equal(await hero.evaluate((el) => el.offsetHeight), heroHeight);
+  await button("Next slide").click();
+  assert.equal(await button("Show slide 1").getAttribute("aria-pressed"), "true");
+  await p.waitForFunction(() => !!document.querySelector("[data-float]").style.transform);
+  await p.locator("#plans").evaluate((el) => el.scrollIntoView());
+  await p.waitForFunction(
+    () => !!document.querySelector("#plans article").style.transform,
+    null,
+    { timeout: 2000 },
+  );
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForFunction(
+    () =>
+      !document.querySelector("[data-float]").style.transform &&
+      !document.querySelector("#plans article").style.transform,
+    null,
+    { timeout: 2000 },
+  );
+  assert.equal(await button("Pause animations").isVisible(), false);
+  await hero.scrollIntoViewIfNeeded();
+  await button("Previous slide").click();
+  assert.equal(await button("Show slide 3").getAttribute("aria-pressed"), "true");
+  assert.equal(await hero.locator("[aria-atomic]").getAttribute("aria-live"), "polite");
+  console.log(
+    "Mobile menu, carousel, section entrance and reduced motion OK",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Interest prompts, copy, billing periods, FAQ, navigation and signup OK",

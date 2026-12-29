@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { useLandingMotion } from "../components/useLandingMotion";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,10 +11,8 @@ import {
   Crown,
   Menu,
   X,
-  Pause,
-  Play,
 } from "lucide-react";
-import { useMascotMotion } from "../components/useMascotMotion";
+import { useHeroCarousel } from "../components/useHeroCarousel";
 import { LandingSections } from "../components/LandingSections";
 import { Logo } from "@/components/shared/Screen";
 import { Theme } from "@/components/shared/Theme";
@@ -61,12 +61,15 @@ const steps = [
   },
 ];
 export default function Landing() {
-  const [active, setActive] = useState(0);
-  const { root, paused, toggle } = useMascotMotion(active);
+  const { page, disabled } = useLandingMotion();
   const [menu, setMenu] = useState(false);
-  const [title, accent, description, alt] = slides[active];
+  const { root, active, setActive, auto, interactions } = useHeroCarousel(
+    slides.length,
+    disabled || menu,
+  );
   return (
     <main
+      ref={page}
       id="top"
       className={s.page}
       onKeyDown={(e) => {
@@ -74,9 +77,19 @@ export default function Landing() {
       }}
     >
       <header className={s.header}>
-        <div className={s.wrap}>
+        <div className={s.wrap} data-reveal="header">
           <Logo />
-          <nav
+          <motion.nav
+            initial={false}
+            animate={
+              menu && !disabled
+                ? { clipPath: ["inset(0 0 100%)", "inset(0 0 0%)"] }
+                : { clipPath: "none" }
+            }
+            transition={{
+              duration: menu && !disabled ? 0.23 : 0,
+              ease: "easeOut",
+            }}
             aria-label="Main"
             id="landing-nav"
             className={menu ? s.expanded : ""}
@@ -89,7 +102,7 @@ export default function Landing() {
             <a href="#plans">
               <Crown size={17} /> VYBE Pro
             </a>
-          </nav>
+          </motion.nav>
           <div className={s.actions}>
             <Theme />
             <Link href="/login">Log in</Link>
@@ -104,35 +117,47 @@ export default function Landing() {
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
-              {menu ? <X /> : <Menu />}
+              <motion.span
+                key={String(menu)}
+                initial={disabled ? false : { rotate: -60, scale: 0.75 }}
+                animate={{ rotate: 0, scale: 1 }}
+                transition={{ duration: 0.2 }}
+              >
+                {menu ? <X /> : <Menu />}
+              </motion.span>
             </button>
           </div>
         </div>
       </header>
       <section
         ref={root}
+        {...interactions}
         className={s.hero}
         aria-label="Meet VYBE"
         aria-roledescription="carousel"
       >
-        <div className={s.image} role="img" aria-label={alt}>
-          <div className={s.orbit} data-orbit="" key={active}>
+        <div className={s.image} role="img" aria-label={slides[active][3]}>
+          <div className={s.orbit} data-orbit="">
             <div className={s.ring} />
             <div className={s.ring} />
-            {cast[active].map((name, i) => (
-              <div
-                key={name}
-                data-character=""
-                className={[s.lead, s.star, s.friend][i]}
-              >
-                <img
-                  data-float=""
-                  alt=""
-                  width={304}
-                  height={304}
-                  fetchPriority={i === 0 ? "high" : "auto"}
-                  src={"/assets/mascots/" + name + ".webp"}
-                />
+            {[s.lead, s.star, s.friend].map((position, i) => (
+              <div key={position} data-character="" className={position}>
+                <div data-float="" className={s.slideStack}>
+                  {cast.map((group, slide) => (
+                    <img
+                      key={group[i]}
+                      data-slide={slide}
+                      aria-hidden={active !== slide}
+                      alt=""
+                      width={304}
+                      height={304}
+                      fetchPriority={
+                        slide !== 0 ? "low" : i === 0 ? "high" : "auto"
+                      }
+                      src={"/assets/mascots/" + group[i] + ".webp"}
+                    />
+                  ))}
+                </div>
               </div>
             ))}
             <svg
@@ -184,25 +209,37 @@ export default function Landing() {
         </div>
         <div className={s.wrap}>
           <div className={s.copy}>
-            <div aria-live="polite" aria-atomic="true">
-              <h1 data-enter="">
-                {title}
-                <br />
-                <span>
-                  {accent}
-                  <svg
-                    viewBox="0 0 400 28"
-                    aria-hidden="true"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      d="M2 24Q138 -8 395 8C398 9 396 12 390 12Q173 6 6 28Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </span>
-              </h1>
-              <p data-enter="">{description}</p>
+            <div
+              className={s.slideStack}
+              aria-live={auto ? "off" : "polite"}
+              aria-atomic="true"
+            >
+              {slides.map(([title, accent, description], slide) => (
+                <div
+                  key={title}
+                  data-slide={slide}
+                  aria-hidden={active !== slide}
+                >
+                  <h1>
+                    <span>{title}</span>
+                    <br />
+                    <span>
+                      {accent}
+                      <svg
+                        viewBox="0 0 400 28"
+                        aria-hidden="true"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d="M2 24Q138 -8 395 8C398 9 396 12 390 12Q173 6 6 28Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </span>
+                  </h1>
+                  <p>{description}</p>
+                </div>
+              ))}
             </div>
             <div data-enter="" className={s.links}>
               <Link href="/register" className={s.cta}>
@@ -241,32 +278,19 @@ export default function Landing() {
               <ArrowRight size={19} />
             </button>
           </div>
-          <button
-            className={s.pause}
-            aria-label={paused ? "Resume animations" : "Pause animations"}
-            onClick={toggle}
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-          </button>
         </div>
       </section>
       <section className={s.wrap} id="steps">
-        <div className={s.heading}>
+        <div className={s.heading} data-reveal="copy">
           <h2>How it works</h2>
-          <img
-            src="/assets/mascots/pip.webp"
-            alt=""
-            width="76"
-            height="76"
-            className="mascot"
-          />
+          <img src="/assets/mascots/pip.webp" alt="" width="76" height="76" />
           <Link href="/how">
             Learn more <ArrowUpRight size={18} />
           </Link>
         </div>
         <div className={s.cards}>
           {steps.map(({ mascot, title, text }, i) => (
-            <article key={title}>
+            <article key={title} data-reveal="card" data-order={i}>
               <div>
                 <img
                   src={"/assets/mascots/" + mascot + ".webp"}
@@ -282,7 +306,7 @@ export default function Landing() {
           ))}
         </div>
       </section>
-      <LandingSections paused={paused} />
+      <LandingSections paused={disabled} />
     </main>
   );
 }

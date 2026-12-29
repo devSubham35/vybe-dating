@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUp,
@@ -16,7 +16,7 @@ import {
   Copy,
   Shuffle,
 } from "lucide-react";
-import { gsap } from "gsap";
+import { AnimatePresence, motion } from "framer-motion";
 import { dailyLikes, price } from "@/lib/constants";
 import { Logo } from "@/components/shared/Screen";
 import s from "./LandingSections.module.css";
@@ -63,7 +63,7 @@ const prompts = [
   },
 ];
 
-function Openers() {
+function Openers({ paused }: { paused: boolean }) {
   const [choice, choose] = useState(0);
   const [index, setIndex] = useState(0);
   const [notice, setNotice] = useState("");
@@ -73,7 +73,7 @@ function Openers() {
   }, [prompt]);
   return (
     <section id="features" className={s.split}>
-      <div>
+      <div data-reveal="copy">
         <span className={s.label}>
           <MessageCircleHeart size={18} /> Conversation starters
         </span>
@@ -87,7 +87,8 @@ function Openers() {
         </p>
         <div className={s.choices} role="group" aria-label="Try an interest">
           {prompts.map(({ interest, Icon }, i) => (
-            <button
+            <motion.button
+              whileTap={paused ? undefined : { scale: 0.94 }}
               key={interest}
               aria-pressed={choice === i}
               onClick={() => {
@@ -97,16 +98,26 @@ function Openers() {
             >
               <Icon size={16} />
               {interest}
-            </button>
+            </motion.button>
           ))}
         </div>
         <Link href="/features">
           Explore features <ArrowUpRight size={18} />
         </Link>
       </div>
-      <div className={s.preview} data-art="">
+      <div className={s.preview} data-reveal="art">
         <div className={s.speech} aria-live="polite">
-          {prompt}
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={prompt}
+              className="block"
+              initial={paused ? false : { y: 8, opacity: 0.2, scale: 0.96 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              {prompt}
+            </motion.span>
+          </AnimatePresence>
         </div>
         <Mascot name="hop" />
         <div className={s.tools}>
@@ -157,7 +168,7 @@ const safety = [
 function Safety() {
   return (
     <section id="safety" className={s.split}>
-      <div className={s.shield} data-art="">
+      <div className={s.shield} data-reveal="art">
         <svg aria-hidden="true" viewBox="0 0 400 380">
           <path
             d="M200 20Q275 67 352 75 Q356 285 200 357 Q44 285 48 75 Q125 67 200 20Z"
@@ -169,7 +180,7 @@ function Safety() {
         <Mascot name="scout" />
         <Mascot name="moss" />
       </div>
-      <div>
+      <div data-reveal="copy">
         <span className={s.label}>
           <ShieldCheck size={18} /> Privacy & safety
         </span>
@@ -196,7 +207,7 @@ function Safety() {
 const tiers = [
   {
     name: "Free",
-    mascot: "pip",
+    mascot: "hop",
     features: [
       dailyLikes + " likes every 24 hours",
       "Discover and explore profiles",
@@ -222,11 +233,11 @@ const tiers = [
     ],
   },
 ] as const;
-function Membership() {
+function Membership({ paused }: { paused: boolean }) {
   const [term, setTerm] = useState<1 | 12>(1);
   return (
     <section id="plans" className={s.plans}>
-      <div className={s.row}>
+      <div className={s.row} data-reveal="copy">
         <h2>
           Find your <em>plan.</em>
         </h2>
@@ -240,18 +251,34 @@ function Membership() {
         </div>
       </div>
       <div className={s.tiers}>
-        {tiers.map(({ name, features, mascot }) => (
-          <article key={name}>
-            <div className={s.row}>
-              <h3>{name}</h3>
+        {tiers.map(({ name, features, mascot }, i) => (
+          <article key={name} data-reveal="card" data-order={i}>
+            <div className={s.planHeader}>
+              <div>
+                <h3>{name}</h3>
+                <div aria-live="polite">
+                  <AnimatePresence initial={false}>
+                    <motion.div
+                      className={s.cost}
+                      key={term}
+                      initial={
+                        paused
+                          ? false
+                          : { y: term === 12 ? 10 : -10, opacity: 0.3 }
+                      }
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ duration: 0.24 }}
+                    >
+                      ₹
+                      {name === "Free"
+                        ? 0
+                        : (price(name, term) / 100).toLocaleString("en-IN")}
+                      <span> / {term === 1 ? "month" : "year"}</span>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
               <Mascot name={mascot} />
-            </div>
-            <div className={s.cost} aria-live="polite">
-              ₹
-              {name === "Free"
-                ? 0
-                : (price(name, term) / 100).toLocaleString("en-IN")}
-              <span> / {term === 1 ? "month" : "year"}</span>
             </div>
             <ul>
               {features.map((f) => (
@@ -333,50 +360,13 @@ const groups = [
   ],
 ] as const;
 export function LandingSections({ paused }: { paused: boolean }) {
-  const container = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (paused || !container.current || !window.IntersectionObserver) return;
-    const node = container.current;
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const reveals = new Set<gsap.core.Tween>();
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries)
-            if (entry.isIntersecting) {
-              observer.unobserve(entry.target);
-              const targets = entry.target.querySelectorAll("img");
-              if (targets.length)
-                reveals.add(
-                  gsap.from(targets, {
-                    y: 32,
-                    scale: 0.9,
-                    rotation: -5,
-                    stagger: 0.09,
-                    ease: "back.out(1.5)",
-                    duration: 0.7,
-                    clearProps: "transform",
-                  }),
-                );
-            }
-        },
-        { threshold: 0.2 },
-      );
-      node.querySelectorAll("[data-art]").forEach((el) => observer.observe(el));
-      return () => {
-        observer.disconnect();
-        reveals.forEach((t) => t.revert());
-      };
-    });
-    return () => media.revert();
-  }, [paused]);
   return (
-    <div ref={container} className={s.content}>
-      <Openers />
+    <div className={s.content}>
+      <Openers paused={paused} />
       <Safety />
-      <Membership />
+      <Membership paused={paused} />
       <section id="faq" className={s.faq}>
-        <div>
+        <div data-reveal="copy">
           <h2>
             Good to <em>know.</em>
           </h2>
@@ -385,7 +375,7 @@ export function LandingSections({ paused }: { paused: boolean }) {
           </Link>
           <Mascot name="quiz" />
         </div>
-        <div>
+        <div data-reveal="copy">
           {questions.map(([q, a]) => (
             <details key={q} name="vybe-faq">
               <summary>
@@ -397,7 +387,7 @@ export function LandingSections({ paused }: { paused: boolean }) {
           ))}
         </div>
       </section>
-      <section className={s.join} data-art="">
+      <section className={s.join} data-reveal="art">
         <Mascot name="tock" />
         <div>
           <h2>
@@ -412,7 +402,7 @@ export function LandingSections({ paused }: { paused: boolean }) {
         <Mascot name="bloom" />
       </section>
       <footer>
-        <div className={s.footerGrid}>
+        <div className={s.footerGrid} data-reveal="copy">
           <div>
             <Logo />
             <p>Less swiping. More connecting.</p>
@@ -428,7 +418,7 @@ export function LandingSections({ paused }: { paused: boolean }) {
             </div>
           ))}
         </div>
-        <div className={s.row}>
+        <div className={s.row} data-reveal="copy">
           <span>© {new Date().getFullYear()} VYBE · 18+ only</span>
           <a href="#top">
             Back to top <ArrowUp size={16} />

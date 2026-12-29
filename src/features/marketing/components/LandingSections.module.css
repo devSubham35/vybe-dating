@@ -236,18 +236,33 @@
   background:
     linear-gradient(150deg, #b7e93921, transparent 60%), var(--color-card);
 }
+.planHeader {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 1fr min(42%, 140px);
+  align-items: center;
+  gap: 8px;
+}
 .tiers img {
-  width: 32%;
-  max-width: 94px;
+  width: 100%;
+  margin-block: -8%;
 }
 .tiers h3 {
   font-size: 30px;
+  margin: 0;
 }
 .cost {
-  font-size: clamp(36px, 3.4vw, 50px);
+  font-size: clamp(29px, 13cqi, 50px);
+  line-height: 1.1;
   font-weight: 740;
   letter-spacing: -0.06em;
   margin-top: 12px;
+}
+@container (width < 305px) {
+  .cost span {
+    display: block;
+    margin-top: 4px;
+  }
 }
 .cost span {
   font-size: 15px;
@@ -296,7 +311,7 @@
   grid-template-columns: 2fr 3fr;
 }
 .faq img {
-  width: 35%;
+  width: min(60%, 300px);
   margin-top: 30px;
   rotate: -12deg;
 }
@@ -491,6 +506,7 @@
     border-radius: 26px;
   }
   .preview {
+    max-width: 100%;
     min-height: 338px;
     max-height: 450px;
   }
@@ -545,18 +561,18 @@
     padding: 22px;
     position: relative;
   }
+  .planHeader {
+    grid-template-columns: 1fr min(37%, 96px);
+  }
   .tiers img {
-    position: absolute;
-    right: 20px;
-    top: 16px;
-    width: 76px;
+    margin: 0;
   }
   .tiers h3 {
     font-size: 24px;
     margin: 0;
   }
   .cost {
-    margin-top: 2px;
+    margin-top: 6px;
   }
   .tiers ul {
     margin: 14px 0 20px;
@@ -564,11 +580,12 @@
   }
   .faq > div:first-child {
     position: relative;
+    padding-right: min(33%, 128px);
+    min-height: min(27vw, 112px);
   }
   .faq img {
     position: absolute;
-    width: 19%;
-    max-width: 90px;
+    width: min(30%, 112px);
     right: 0;
     top: 0;
     margin: 0;

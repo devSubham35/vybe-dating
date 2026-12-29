@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { dailyLikes, price } from "@/lib/constants";
 import type { History } from "../types";
 
-export const planMascots = { Free: "hop", Plus: "hug", Pro: "onyx" };
+export const planMascots = { Free: "hop", Plus: "nova", Pro: "onyx" };
 
 export function Plans({ data }: { data: History }) {
   const [months, set] = useState<1 | 12>(1);
