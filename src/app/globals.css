@@ -208,6 +208,31 @@ article {
 a:hover {
   opacity: 0.82;
 }
+@media (prefers-reduced-motion: no-preference) {
+  [data-loading] {
+    animation: skeleton-in 180ms ease-out;
+  }
+  [data-slot="skeleton"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 18%,
+      color-mix(in srgb, var(--color-foreground) 6%, transparent) 50%,
+      transparent 82%
+    );
+    animation: skeleton-sweep 2s ease-in-out infinite;
+  }
+}
+@keyframes skeleton-in {
+  from { opacity: 0; }
+}
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); }
+  80%, to { transform: translateX(100%); }
+}
 @keyframes loading-slide {
   from {
     transform: translateX(-100%);
