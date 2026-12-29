@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { db } from "./db";
 import { media } from "./db/tables";
 import { ApiError } from "./http";
+import { limitedBody } from "./requestBody";
 import { and, eq, inArray } from "drizzle-orm";
 const storage = new S3Client({
   forcePathStyle: true,
@@ -27,9 +28,7 @@ export async function owned(id: string, keys: string[]) {
   if (rows.length !== keys.length) throw new ApiError("Invalid image", 403);
 }
 export async function upload(id: string, r: Request) {
-  if (Number(r.headers.get("content-length") || Infinity) > 6_100_000)
-    throw new ApiError("Choose an image under 6 MB", 413);
-  const file = (await r.formData()).get("file");
+  const file = (await limitedBody(r, 6_100_000).formData()).get("file");
   if (!(file instanceof File) || file.size > 6000000)
     throw new ApiError("Invalid image");
   const image = sharp(Buffer.from(await file.arrayBuffer()), {

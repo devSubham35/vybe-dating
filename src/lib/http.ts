@@ -3,14 +3,9 @@ import { db } from "./db";
 import { limits } from "./db/tables";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-  }
-}
+import { ApiError } from "./requestBody";
+export { ApiError } from "./requestBody";
+const headers = { "Cache-Control": "private, no-store" };
 export async function limit(key: string, max = 60) {
   const [row] = await db
     .insert(limits)
@@ -33,7 +28,7 @@ export function route<T>(handler: (r: Request) => Promise<T>, status = 200) {
         throw new ApiError("Invalid origin", 403);
       return Response.json(
         { data: await handler(r) },
-        { status, headers: { "Cache-Control": "private, no-store" } },
+        { status, headers },
       );
     } catch (e) {
       const [error, code] =
@@ -50,7 +45,7 @@ export function route<T>(handler: (r: Request) => Promise<T>, status = 200) {
           e instanceof Error ? e.name : "failure",
           e instanceof Error && e.cause instanceof Error ? e.cause.name : "",
         );
-      return Response.json({ error }, { status: code });
+      return Response.json({ error }, { status: code, headers });
     }
   };
 }

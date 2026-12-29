@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { and, eq, desc, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "@/lib/db";
 import { matches as m, messages, profiles } from "@/lib/db/tables";
@@ -85,7 +86,7 @@ export async function access(tx: Transaction, id: string, mid: string) {
   return { row, peer: id === row.a ? row.b : row.a };
 }
 export async function end(id: string, r: Request) {
-  const { matchId } = match.parse(await r.json());
+  const { matchId } = match.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const { peer } = await access(tx, id, matchId);
     await tx.update(m).set({ ended: new Date() }).where(eq(m.id, matchId));

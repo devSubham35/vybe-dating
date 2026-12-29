@@ -1,3 +1,4 @@
+import { limitedBody, readJson } from "@/lib/requestBody";
 import Razorpay from "razorpay";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, desc, isNull, sql } from "drizzle-orm";
@@ -37,7 +38,7 @@ export async function history(id: string, r: Request) {
 }
 export async function checkout(id: string, r: Request) {
   const client = gateway();
-  const data = purchase.parse(await r.json());
+  const data = purchase.parse(await readJson(r));
   const amount = price(data.plan, data.months);
   const [current] = await db.select().from(s).where(eq(s.userId, id));
   if (current && current.expires > new Date() && current.plan !== data.plan)
@@ -133,12 +134,12 @@ export async function verify(id: string, r: Request) {
     razorpay_order_id: o,
     razorpay_payment_id: p,
     razorpay_signature: s,
-  } = receipt.parse(await r.json());
+  } = receipt.parse(await readJson(r));
   verifySignature(o + "|" + p, s, process.env.RAZORPAY_KEY_SECRET);
   return capture(o, p, id);
 }
 export async function webhook(r: Request) {
-  const text = await r.text();
+  const text = await limitedBody(r, 1024 * 1024).text();
   verifySignature(
     text,
     r.headers.get("x-razorpay-signature") || "",
@@ -156,7 +157,7 @@ export async function webhook(r: Request) {
   return true;
 }
 export async function manage(id: string, r: Request) {
-  const { action } = management.parse(await r.json());
+  const { action } = management.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const [sub] = await tx
       .select()

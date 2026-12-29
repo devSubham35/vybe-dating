@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { db } from "@/lib/db";
 import {
   profiles,
@@ -72,7 +73,7 @@ export async function dashboard(_: string, r: Request) {
   };
 }
 export async function moderate(admin: string, r: Request) {
-  const { id, op, sender } = action.parse(await r.json());
+  const { id, op, sender } = action.parse(await readJson(r));
   if (admin === id) throw new ApiError("Cannot moderate your own account");
   if (op === "Resolve" && sender)
     await db

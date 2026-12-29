@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -41,7 +42,7 @@ export async function save(id: string, r: Request) {
     preferredInterest,
     visible,
     ...info
-  } = profile.parse(await r.json());
+  } = profile.parse(await readJson(r));
   await owned(id, info.photos);
   const settings = { genders, minAge, maxAge, km, visible, preferredInterest };
   await db.transaction(async (tx) => {
@@ -78,7 +79,7 @@ export async function save(id: string, r: Request) {
   return true;
 }
 export async function verify(id: string, r: Request) {
-  const proof = photo.parse((await r.json())?.proof);
+  const proof = photo.parse((await readJson(r))?.proof);
   await owned(id, [proof]);
   const rows = await db
     .update(p)

@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { eq, and, isNull, desc } from "drizzle-orm";
 import { createRealtime, rawSql } from "@neon/realtime/server";
 import { functionBaseUrl } from "@neon/env";
@@ -34,7 +35,7 @@ export async function starter() {
   return z.object({ prompt: z.string().max(250) }).parse(await response.json());
 }
 export async function send(id: string, r: Request) {
-  const data = message.parse(await r.json());
+  const data = message.parse(await readJson(r));
   if (data.image) await owned(id, [data.image]);
   return db.transaction(async (tx) => {
     const { peer } = await access(tx, id, data.matchId);
@@ -48,7 +49,7 @@ export async function send(id: string, r: Request) {
   });
 }
 export async function typing(id: string, r: Request) {
-  const { matchId } = match.parse(await r.json());
+  const { matchId } = match.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const { peer, row } = await access(tx, id, matchId);
     await tx
@@ -83,7 +84,7 @@ export async function history(id: string, r: Request) {
   };
 }
 export async function read(id: string, r: Request) {
-  const { matchId } = match.parse(await r.json());
+  const { matchId } = match.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const { peer } = await access(tx, id, matchId);
     const [reader] = await tx

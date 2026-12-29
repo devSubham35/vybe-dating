@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { createNeonClient } from "@neon/sdk";
 import { db } from "@/lib/db";
 import {
@@ -46,7 +47,7 @@ export async function settings(id: string) {
   return { ...user, blocked };
 }
 export async function update(id: string, r: Request) {
-  const { visible, ...patch } = alerts.parse(await r.json());
+  const { visible, ...patch } = alerts.parse(await readJson(r));
   await db.transaction(async (tx) => {
     if (Object.keys(patch).length)
       await tx.update(users).set(patch).where(eq(users.id, id));
@@ -63,7 +64,7 @@ export async function update(id: string, r: Request) {
   return true;
 }
 export async function block(id: string, r: Request) {
-  const { target: peer } = target.parse(await r.json());
+  const { target: peer } = target.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const keys = await pair(tx, id, peer);
     await tx
@@ -87,12 +88,12 @@ export async function block(id: string, r: Request) {
   });
 }
 export async function unblock(id: string, r: Request) {
-  const { target: peer } = target.parse(await r.json());
+  const { target: peer } = target.parse(await readJson(r));
   await db.delete(b).where(and(eq(b.sender, id), eq(b.target, peer)));
   return true;
 }
 export async function flag(id: string, r: Request) {
-  const data = report.parse(await r.json());
+  const data = report.parse(await readJson(r));
   if (id === data.target) throw new ApiError("Invalid report");
   await db
     .insert(reports)
@@ -104,7 +105,7 @@ export async function flag(id: string, r: Request) {
   return true;
 }
 export async function erase(id: string, r: Request) {
-  const secret = password.parse((await r.json())?.password);
+  const secret = password.parse((await readJson(r))?.password);
   const images = await db.select().from(media).where(eq(media.userId, id));
   const user = await identity();
   if (!user || user.id !== id) throw new ApiError("Session expired", 401);

@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { db } from "@/lib/db";
 import { drafts } from "@/lib/db/tables";
 import { eq, sql } from "drizzle-orm";
@@ -14,7 +15,7 @@ export async function draft(id: string) {
 export async function advance(id: string, r: Request) {
   const { step, data } = z
     .object({ step: stepSchema, data: z.unknown() })
-    .parse(await r.json());
+    .parse(await readJson(r));
   const patch = fields[step].parse(data);
   if ("photos" in patch) await owned(id, patch.photos);
   await db

@@ -1,3 +1,4 @@
+import { readJson } from "@/lib/requestBody";
 import { and, eq, ne, desc, sql, gt } from "drizzle-orm";
 import { db, type Transaction } from "@/lib/db";
 import {
@@ -22,7 +23,7 @@ export async function pair(tx: Transaction, id: string, target: string) {
   return { a, b };
 }
 export async function decide(id: string, r: Request) {
-  const { target, kind } = decision.parse(await r.json());
+  const { target, kind } = decision.parse(await readJson(r));
   return db.transaction(async (tx) => {
     const { a, b } = await pair(tx, id, target);
     const [eligible] = await tx
