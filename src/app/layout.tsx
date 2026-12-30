@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+import { siteUrl } from "@/lib/seo";
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
-export const metadata = {
+
+export const metadata: Metadata = {
+  metadataBase: siteUrl,
+  applicationName: "VYBE",
+  robots: { index: false, follow: false },
   title: "VYBE · Less swiping. More connecting.",
   description: "Meet people who match your energy, interests and vibe.",
 };
