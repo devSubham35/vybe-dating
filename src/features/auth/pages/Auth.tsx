@@ -14,8 +14,7 @@ const codeScreens = {
     title: "Verify your email",
     mascot: "chime",
     Icon: Mail,
-    description:
-      "Enter the six-digit code from your inbox to confirm your email address.",
+    description: null,
   },
   "forgot-password": {
     step: 1,

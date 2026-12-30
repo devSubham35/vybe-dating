@@ -10,12 +10,17 @@ import { useValidatedForm } from "@/hooks/useValidatedForm";
 import { authForm } from "../schemas/auth";
 import Link from "next/link";
 import { RecoveryContext, pendingReset } from "../hooks/recovery";
-import { useContext, useEffect, useId } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { ArrowRight, Mail, UserRound } from "lucide-react";
 import s from "../pages/Auth.module.css";
 import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  verificationEmail,
+  verificationDeadline,
+  saveVerification,
+} from "../hooks/verification";
 import { useAuth } from "../hooks/useAuth";
 import type { Mode } from "../types";
 export function AuthForm({
@@ -57,9 +62,30 @@ export function AuthForm({
       confirmPassword: "",
     },
   });
-  const showCode = verify || inbox;
+  const [emailLocked, setEmailLocked] = useState(verify);
+  const [resendAt, setResendAt] = useState(0);
+  const sent = verify && resendAt > 0;
+  const showCode = sent || inbox;
   const resend = useAuth(verify ? "verify" : "forgot-password", accountEmail);
-  const sent = resend.isSuccess && resend.variables.email === watch("email");
+  async function sendVerification() {
+    if (
+      resendAt > Date.now() ||
+      !(await trigger("email", { shouldFocus: true }))
+    )
+      return;
+    const email = watch("email");
+    resend.mutate(
+      { email, otp: "", name: "", password: "" },
+      {
+        onSuccess: () => {
+          setResendAt(saveVerification(email));
+          setValue("otp", "");
+          clearErrors("otp");
+          requestAnimationFrame(() => setFocus("otp"));
+        },
+      },
+    );
+  }
   const submitLabels = {
     login: "Log in",
     register: "Create account",
@@ -69,8 +95,12 @@ export function AuthForm({
     verify: "Verify email",
   };
   useEffect(() => {
-    if (verify && !accountEmail)
-      setValue("email", sessionStorage.getItem("verify") || "");
+    if (verify) {
+      const { address, locked } = verificationEmail(accountEmail);
+      setEmailLocked(locked);
+      setValue("email", address);
+      setResendAt(verificationDeadline(address));
+    }
     if (mode === "forgot-password") {
       const pending = pendingReset();
       if (pending) {
@@ -97,6 +127,13 @@ export function AuthForm({
   ]);
   return (
     <>
+      {verify && (
+        <p className={s.subtitle}>
+          {sent
+            ? "Enter the six-digit code we sent to your inbox."
+            : "We’ll send a verification code to your email address."}
+        </p>
+      )}
       {inbox && (
         <p className={s.subtitle}>
           Enter the six-digit code we sent to{" "}
@@ -108,7 +145,14 @@ export function AuthForm({
       )}
       <SubmitForm
         pending={action.isPending || resend.isPending || google.isPending}
-        onSubmit={handleSubmit((v) => action.mutate(v))}
+        onSubmit={
+          verify && !sent
+            ? (event) => {
+                event.preventDefault();
+                void sendVerification();
+              }
+            : handleSubmit((v) => action.mutate(v))
+        }
       >
         {mode === "register" && (
           <label>
@@ -131,10 +175,21 @@ export function AuthForm({
               <Mail aria-hidden="true" />
               <Input
                 type="email"
-                readOnly={!!accountEmail}
                 autoComplete="email"
                 placeholder="you@example.com"
-                {...field("email")}
+                {...field(
+                  "email",
+                  verify
+                    ? {
+                        onChange: (event) => {
+                          setResendAt(verificationDeadline(event.target.value));
+                          setValue("otp", "");
+                          clearErrors("otp");
+                        },
+                      }
+                    : undefined,
+                )}
+                disabled={emailLocked}
               />
             </span>
             {error("email")}
@@ -274,7 +329,13 @@ export function AuthForm({
           type="submit"
           disabled={action.isPending || resend.isPending || google.isPending}
         >
-          {action.isPending ? "One moment…" : submitLabels[mode]}
+          {action.isPending
+            ? "One moment…"
+            : verify && !sent
+              ? resend.isPending
+                ? "Sending…"
+                : "Send code"
+              : submitLabels[mode]}
           <ArrowRight className="size-[18px]" aria-hidden="true" />
         </Button>
         {access && <div className={s.divider}>or</div>}
@@ -297,35 +358,14 @@ export function AuthForm({
             Continue with Google
           </Button>
         )}
-        {verify && (
-          <div className={s.resend}>
-            <span>{!sent ? "Need a code?" : "Didn’t get a code?"}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={action.isPending || resend.isPending}
-              onClick={async () => {
-                if (!(await trigger("email", { shouldFocus: true }))) return;
-                setValue("otp", "");
-                clearErrors("otp");
-                resend.mutate({
-                  email: watch("email"),
-                  otp: "",
-                  password: "",
-                  name: "",
-                });
-              }}
-            >
-              {resend.isPending
-                ? "Sending…"
-                : !sent
-                  ? "Send code"
-                  : "Resend code"}
-            </Button>
-            {sent && (
-              <span role="status">Check your inbox for a new code.</span>
-            )}
-          </div>
+        {sent && (
+          <RecoveryResend
+            key={resendAt}
+            resendAt={resendAt}
+            sending={resend.isPending}
+            disabled={action.isPending}
+            onResend={sendVerification}
+          />
         )}
         {reset && (
           <div className={s.resend}>

@@ -81,7 +81,7 @@ try {
     login: 2,
     register: 4,
     "forgot-password": 1,
-    verify: 2,
+    verify: 1,
     contact: 2,
   })) {
     await open(path);
@@ -101,7 +101,6 @@ try {
       assert.equal(await password.inputValue(), "abc");
     }
     await fill("email", "bad-address");
-    if (path === "verify") await fill("otp", "12");
     await submit();
     await expectErrors(count);
     assert.ok(
@@ -138,7 +137,9 @@ try {
     await page.locator("input[name=consent]").getAttribute("aria-invalid"),
     "true",
   );
+  await page.clock.install();
   await open("verify");
+  assert.equal(await page.locator("input[name=otp]").count(), 0);
   const send = page.getByRole("button", { name: "Send code", exact: true });
   const resend = page.getByRole("button", { name: "Resend code" });
   assert.equal(await resend.count(), 0);
@@ -146,15 +147,22 @@ try {
   await expectErrors(1);
   await fill("email", "example@example.com");
   await send.click();
-  await resend.waitFor();
+  await page.getByRole("timer").waitFor();
+  await page.getByRole("button", { name: "Verify email" }).waitFor();
+  assert.equal(await resend.count(), 0);
+  await page.clock.fastForward(60000);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByText(/Resend code in (01:00|00:5[0-9])/).waitFor();
+  await page.clock.fastForward(61000);
+  await resend.click();
+  await page.getByRole("timer").waitFor();
   assert.equal(await send.count(), 0);
-  assert.equal(writes.length, 1);
+  assert.equal(writes.length, 2);
   writes.length = 0;
   await submit();
   await expectErrors(1);
   await fill("email", "another@example.com");
   await send.waitFor();
-  await page.clock.install();
   await open("forgot-password");
   await fill("email", "old@example.com");
   await submit();

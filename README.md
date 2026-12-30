@@ -42,3 +42,9 @@ Run npm run check and npm test. For a live smoke test use a fresh test branch wi
 - Use `bash tests/billing.sh` with PostgreSQL binaries installed. It creates a temporary socket-only database, applies the migrations and runs server-side billing and moderation tests using simulated Razorpay API responses.
 - For the full Chrome journey, run `VYBE_LIVE_TEST=1 VYBE_JOURNEY=1 VYBE_SCREENS=1 node tests/neon.mjs` on an empty test branch. Add `VYBE_NO_PAYMENTS=1` only when the test environment has no Razorpay keys to verify the unavailable checkout response. The default live test also covers the concurrency case with two simultaneous likes.
 - Use a verified account in ADMIN_IDS to check the admin interface. Test mailbox OTP, OAuth consent, real payments, webhooks and refund operations separately before releasing. Review legal copy, data retention, user safety operations and photo licensing before publishing the app.
+
+### Branded verification emails
+
+Deploy the app with the server-only SMTP variables in .env.example and the branch’s NEON_AUTH_BASE_URL. Use port 465 for implicit TLS or 587 for STARTTLS. In Neon Settings → Better Auth → Webhooks, subscribe `send.otp` to `https://<your-app-host>/api/webhooks/neon-auth` with a 10-second timeout. Test on an isolated branch before enabling production delivery. Localhost cannot receive Neon webhooks.
+
+This subscription replaces default delivery for email verification, password reset and sign-in codes. Verify receipt for each enabled flow. Monitor delivery errors on the server and remove the subscription to restore default delivery. The two-minute resend countdown is per address in the browser tab and is independent of Neon’s code expiration and rate limits.

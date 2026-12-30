@@ -15,11 +15,9 @@ export function VerifyEmail() {
           {emailVerified ? "Email verified" : "Verify your email"}
           <span>.</span>
         </h1>
-        <p className={s.subtitle}>
-          {emailVerified
-            ? "Your sign-in email is verified."
-            : "Enter the six-digit code from your inbox to confirm your email address."}
-        </p>
+        {emailVerified && (
+          <p className={s.subtitle}>Your sign-in email is verified.</p>
+        )}
         {!emailVerified && (
           <AuthForm key={email} mode="verify" accountEmail={email} />
         )}

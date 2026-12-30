@@ -4,17 +4,19 @@ import { Button } from "@/components/ui/button";
 import s from "../pages/Auth.module.css";
 
 export function RecoveryResend({
+  resendAt,
   sending,
   disabled,
   onResend,
 }: {
+  resendAt?: number;
   sending: boolean;
   disabled: boolean;
   onResend: () => void;
 }) {
   const [seconds, setSeconds] = useState(120);
   useEffect(() => {
-    const deadline = pendingReset()?.resendAt ?? 0;
+    const deadline = resendAt ?? pendingReset()?.resendAt ?? 0;
     let timer: number;
     function tick() {
       const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -23,7 +25,7 @@ export function RecoveryResend({
     }
     tick();
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [resendAt]);
 
   const time = [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, "0"))

@@ -1,3 +1,4 @@
+import { finishVerification } from "./verification";
 import { useMutation } from "@tanstack/react-query";
 import { client, check } from "@/lib/auth/client";
 import { email, password, otp } from "../schemas/auth";
@@ -25,10 +26,7 @@ export function useAuth(mode: Mode, accountEmail?: string) {
           return;
         }
         await verifyCode(address, data.otp);
-        const signup =
-          sessionStorage.getItem("verify")?.toLowerCase() ===
-          address.toLowerCase();
-        if (signup) sessionStorage.removeItem("verify");
+        const signup = finishVerification(address);
         location.replace(accountEmail && !signup ? "/settings" : "/onboarding");
         return;
       }
