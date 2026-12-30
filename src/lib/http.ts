@@ -1,3 +1,4 @@
+import type { Viewer } from "@/features/auth/types";
 import { identity } from "./auth/server";
 import { db } from "./db";
 import { limits } from "./db/tables";
@@ -17,7 +18,9 @@ export async function limit(key: string, max = 60) {
         createdAt: sql`case when limits.created_at < now()-interval '1 minute' then now() else limits.created_at end`,
       },
     })
-    .returning();
+    .returning({ hits: limits.hits })
+    .prepare("rate_limit")
+    .execute();
   if (row.hits > max)
     throw new ApiError("Please slow down and try again in a minute.", 429);
 }
@@ -26,10 +29,7 @@ export function route<T>(handler: (r: Request) => Promise<T>, status = 200) {
     try {
       if (r.method !== "GET" && r.headers.get("origin") !== process.env.APP_URL)
         throw new ApiError("Invalid origin", 403);
-      return Response.json(
-        { data: await handler(r) },
-        { status, headers },
-      );
+      return Response.json({ data: await handler(r) }, { status, headers });
     } catch (e) {
       const [error, code] =
         e instanceof ApiError
@@ -50,11 +50,20 @@ export function route<T>(handler: (r: Request) => Promise<T>, status = 200) {
   };
 }
 export function api<T>(
-  handler: (id: string, r: Request) => Promise<T>,
-  options: { admin?: boolean; max?: number; status?: number } = {},
+  handler: (id: string, r: Request, user: Viewer) => Promise<T>,
+  options: {
+    freshSession?: boolean;
+    admin?: boolean;
+    max?: number;
+    status?: number;
+  } = {},
 ) {
   return route(async (r) => {
-    const user = await identity();
+    const user = await identity(
+      r.method !== "GET" ||
+        options.admin === true ||
+        options.freshSession === true,
+    );
     if (!user) throw new ApiError("Sign in first", 401);
     if (user.banned || (options.admin && (!user.admin || !user.emailVerified)))
       throw new ApiError("Access denied", 403);
@@ -63,7 +72,7 @@ export function api<T>(
         user.id + new URL(r.url).pathname + "/" + r.method,
         options.max,
       );
-    return handler(user.id, r);
+    return handler(user.id, r, user);
   }, options.status);
 }
 export const pagination = z.object({

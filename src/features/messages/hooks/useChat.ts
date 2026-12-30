@@ -1,3 +1,4 @@
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useValidatedForm } from "@/hooks/useValidatedForm";
 import { composer } from "../schemas/message";
 import { useState, useEffect, useRef } from "react";
@@ -31,9 +32,16 @@ export function useChat(matchId: string) {
   const { mutate: read } = useAction<{ matchId: string }>(CHAT, "PATCH", []);
   const ping = useAction<{ matchId: string }>(TYPING, "POST", []);
   const starter = useData<{ prompt: string }>(STARTER, "", false);
-  const time = query.data?.typingAt;
+  const { data: liveTyping } = useQuery<string>({
+    queryKey: [TYPING, matchId],
+    queryFn: skipToken,
+  });
+  const time = Math.max(
+    Date.parse(liveTyping ?? "") || 0,
+    Date.parse(query.data?.typingAt ?? "") || 0,
+  );
   useEffect(() => {
-    const remaining = time ? Date.parse(time) + 4000 - Date.now() : 0;
+    const remaining = time + 4000 - Date.now();
     show(remaining > 0);
     const timer = setTimeout(() => show(false), Math.max(0, remaining));
     return () => clearTimeout(timer);

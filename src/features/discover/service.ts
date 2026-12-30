@@ -37,15 +37,25 @@ export async function people(id: string, ids: string[]) {
     .select(fields)
     .from(p)
     .innerJoin(users, eq(users.id, p.userId))
-    .where(and(allowed(id), inArray(p.userId, ids)));
+    .where(and(allowed(id), inArray(p.userId, ids)))
+    .prepare("people")
+    .execute();
   return Promise.all(rows.map(display));
 }
 export async function discover(id: string, r: Request) {
   const f = filter.parse(params(r));
-  const me = await db.query.users.findFirst({
-    where: eq(users.id, id),
-    with: { profile: true, preferences: true, subscription: true },
-  });
+  const me = await db.query.users
+    .findFirst({
+      where: eq(users.id, id),
+      columns: { id: true },
+      with: {
+        profile: { columns: { lat: true, lng: true, gender: true, dob: true } },
+        preferences: true,
+        subscription: { columns: { expires: true } },
+      },
+    })
+    .prepare("discover_viewer")
+    .execute();
   if (!me?.profile || !me.preferences) return null;
   if (!me.preferences.visible) return [];
   if (f.min && f.max && f.min > f.max)
@@ -101,7 +111,9 @@ export async function discover(id: string, r: Request) {
       p.userId,
     )
     .limit(20)
-    .offset(f.page * 20);
+    .offset(f.page * 20)
+    .prepare("discover_candidates")
+    .execute();
   return Promise.all(
     rows.map(({ showDistance, ...row }) =>
       display({

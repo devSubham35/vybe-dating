@@ -1,3 +1,2 @@
-import { identity } from "@/lib/auth/server";
 import { api } from "@/lib/http";
-export const GET = api(() => identity());
+export const GET = api(async (_id, _request, user) => user);

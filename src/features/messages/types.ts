@@ -3,6 +3,9 @@ export type Live = {
   url: string;
   query: SealedLiveQuery<{ revision: number }>;
 };
+export type TypingStream = {
+  query: SealedLiveQuery<{ typing: Date | string | null }>;
+};
 export type Chat = {
   typingAt: string | null;
   messages: {

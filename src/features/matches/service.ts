@@ -51,7 +51,9 @@ export async function list(id: string, r: Request) {
     )
     .orderBy(desc(sql`coalesce(${latest.sentAt}, ${m.createdAt})`), desc(m.id))
     .limit(20)
-    .offset(offset(r));
+    .offset(offset(r))
+    .prepare("matches")
+    .execute();
   const members = await people(
     id,
     rows.map(({ match: v }) => (v.a === id ? v.b : v.a)),
@@ -69,18 +71,19 @@ export async function list(id: string, r: Request) {
       : [];
   });
 }
+export function accessibleMatch(id: string, mid: string) {
+  return and(
+    eq(m.id, mid),
+    isNull(m.ended),
+    or(eq(m.a, id), eq(m.b, id)),
+    sql`not exists(select 1 from users where banned and id in (matches.a,matches.b))`,
+  );
+}
 export async function access(tx: Transaction, id: string, mid: string) {
   const [row] = await tx
     .select()
     .from(m)
-    .where(
-      and(
-        eq(m.id, mid),
-        isNull(m.ended),
-        or(eq(m.a, id), eq(m.b, id)),
-        sql`not exists(select 1 from users where banned and id in (matches.a,matches.b))`,
-      ),
-    )
+    .where(accessibleMatch(id, mid))
     .for("update");
   if (!row) throw new ApiError("Conversation unavailable", 403);
   return { row, peer: id === row.a ? row.b : row.a };

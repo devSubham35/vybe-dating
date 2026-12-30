@@ -7,8 +7,8 @@ const globalDb = globalThis as typeof globalThis & {
 };
 const pool = (globalDb.pool ??= postgres(process.env.DATABASE_URL!, {
   max: 5,
-  prepare: false,
-  idle_timeout: 20,
+  prepare: true,
+  idle_timeout: 60,
   connect_timeout: 10,
 }));
 export const db = drizzle(pool, { schema: { ...tables, ...relations } });

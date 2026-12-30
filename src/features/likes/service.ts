@@ -98,15 +98,13 @@ export async function decide(id: string, r: Request) {
 }
 export async function list(id: string, r: Request) {
   const sent = params(r).view === "sent";
-  const [pro] = await db
-    .select()
-    .from(subscriptions)
-    .where(
-      and(eq(subscriptions.userId, id), gt(subscriptions.expires, new Date())),
-    );
   const peer = sent ? l.target : l.sender;
-  const rows = await db
-    .select({ id: peer, kind: l.kind })
+  const page = db
+    .select({
+      id: sql<string>`${peer}`.as("peer_id"),
+      kind: l.kind,
+      createdAt: l.createdAt,
+    })
     .from(l)
     .innerJoin(preferences, eq(preferences.userId, peer))
     .where(
@@ -121,9 +119,26 @@ export async function list(id: string, r: Request) {
     )
     .orderBy(desc(l.createdAt))
     .limit(20)
-    .offset(offset(r));
-  if (!sent && pro?.plan !== "Pro")
-    return { locked: true, count: rows.length, people: [] };
+    .offset(offset(r))
+    .as("page");
+  // Preserve entitlement even when the page is empty.
+  const result = await db
+    .select({
+      pro: sql<boolean>`viewer.pro`,
+      id: page.id,
+      kind: page.kind,
+    })
+    .from(
+      sql`(select ${sent}::boolean or exists(
+    select 1 from subscriptions where "userId"=${id} and plan='Pro' and expires>now()
+  ) as pro) viewer`,
+    )
+    .leftJoin(page, sql`true`)
+    .orderBy(desc(page.createdAt))
+    .prepare("likes_page")
+    .execute();
+  const rows = result.filter((row) => row.id != null);
+  if (!result[0].pro) return { locked: true, count: rows.length, people: [] };
   const members = await people(
     id,
     rows.map((i) => i.id),

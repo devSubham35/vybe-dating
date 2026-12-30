@@ -18,32 +18,39 @@ import { pair } from "../likes/service";
 import { target } from "../likes/schemas/decision";
 import { signal } from "../notifications/service";
 import { ApiError } from "@/lib/http";
-import { auth, identity } from "@/lib/auth/server";
+import type { Viewer } from "@/features/auth/types";
+import { auth } from "@/lib/auth/server";
 import { remove } from "@/lib/storage";
 import { password } from "../auth/schemas/auth";
 export async function settings(id: string) {
-  const [user] = await db
-    .select({
-      alerts: users.alerts,
-      phone: users.phone,
-      contactEmail: users.contactEmail,
-      showOnline: users.showOnline,
-      showDistance: users.showDistance,
-      receipts: users.receipts,
-      matchAlerts: users.matchAlerts,
-      messageAlerts: users.messageAlerts,
-      likeAlerts: users.likeAlerts,
-      news: users.news,
-      visible: preferences.visible,
-    })
-    .from(users)
-    .leftJoin(preferences, eq(preferences.userId, users.id))
-    .where(eq(users.id, id));
-  const blocked = await db
-    .select({ name: profiles.name, target: b.target })
-    .from(b)
-    .innerJoin(profiles, eq(profiles.userId, b.target))
-    .where(eq(b.sender, id));
+  const [[user], blocked] = await Promise.all([
+    db
+      .select({
+        alerts: users.alerts,
+        phone: users.phone,
+        contactEmail: users.contactEmail,
+        showOnline: users.showOnline,
+        showDistance: users.showDistance,
+        receipts: users.receipts,
+        matchAlerts: users.matchAlerts,
+        messageAlerts: users.messageAlerts,
+        likeAlerts: users.likeAlerts,
+        news: users.news,
+        visible: preferences.visible,
+      })
+      .from(users)
+      .leftJoin(preferences, eq(preferences.userId, users.id))
+      .where(eq(users.id, id))
+      .prepare("settings")
+      .execute(),
+    db
+      .select({ name: profiles.name, target: b.target })
+      .from(b)
+      .innerJoin(profiles, eq(profiles.userId, b.target))
+      .where(eq(b.sender, id))
+      .prepare("blocked_profiles")
+      .execute(),
+  ]);
   return { ...user, blocked };
 }
 export async function update(id: string, r: Request) {
@@ -104,11 +111,9 @@ export async function flag(id: string, r: Request) {
     });
   return true;
 }
-export async function erase(id: string, r: Request) {
+export async function erase(id: string, r: Request, user: Viewer) {
   const secret = password.parse((await readJson(r))?.password);
   const images = await db.select().from(media).where(eq(media.userId, id));
-  const user = await identity();
-  if (!user || user.id !== id) throw new ApiError("Session expired", 401);
   const login = await auth.signIn.email({
     email: user.email,
     password: secret,

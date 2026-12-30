@@ -5,7 +5,8 @@ import { RealtimeProvider, useLiveQuery } from "@neon/realtime-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { API_ENDPOINTS as E } from "@/api/endpoints";
 import { useData, request } from "@/hooks/useApi";
-import type { Live } from "../types";
+import { usePathname } from "next/navigation";
+import type { Live, TypingStream } from "../types";
 const refresh = async () => (await request<Live>(E.MESSAGES.STREAM)).query;
 function Subscription({ query }: { query: Live["query"] }) {
   const client = useQueryClient();
@@ -34,11 +35,41 @@ function Subscription({ query }: { query: Live["query"] }) {
     </small>
   );
 }
+function TypingSubscription({
+  matchId,
+  query,
+}: {
+  matchId: string;
+  query: TypingStream["query"];
+}) {
+  const client = useQueryClient();
+  const { data } = useLiveQuery(query, {
+    refreshQuery: async () =>
+      (await request<TypingStream>(E.MESSAGES.STREAM + "?matchId=" + matchId))
+        .query,
+  });
+  const typing = data?.[0]?.typing;
+  useEffect(() => {
+    if (!typing) return;
+    const typingAt = new Date(typing).toISOString();
+    // Keep presence separate so it never changes the freshness of message history.
+    client.setQueryData([E.MESSAGES.TYPING, matchId], typingAt);
+  }, [client, matchId, typing]);
+  return null;
+}
+function ActiveTyping({ matchId }: { matchId: string }) {
+  const live = useData<TypingStream>(E.MESSAGES.STREAM, "?matchId=" + matchId);
+  return live.data ? (
+    <TypingSubscription matchId={matchId} query={live.data.query} />
+  ) : null;
+}
 function Connection({ live }: { live: Live }) {
+  const matchId = usePathname().match(/^\/messages\/([a-f0-9-]{36})$/i)?.[1];
   const [client] = useState(() => createRealtimeClient({ url: live.url }));
   return (
     <RealtimeProvider client={client}>
       <Subscription query={live.query} />
+      {matchId && <ActiveTyping key={matchId} matchId={matchId} />}
     </RealtimeProvider>
   );
 }

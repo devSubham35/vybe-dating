@@ -12,10 +12,14 @@ import { owned, sign } from "@/lib/storage";
 import { profile, photo } from "./schemas/profile";
 import { ApiError } from "@/lib/http";
 export async function self(id: string) {
-  const user = await db.query.users.findFirst({
-    where: (u, { eq }) => eq(u.id, id),
-    with: { profile: true, preferences: true, interests: true },
-  });
+  const user = await db.query.users
+    .findFirst({
+      where: (u, { eq }) => eq(u.id, id),
+      columns: { id: true },
+      with: { profile: true, preferences: true, interests: true },
+    })
+    .prepare("own_profile")
+    .execute();
   if (!user?.profile) return null;
   const data = profile.parse({
     ...user.profile,

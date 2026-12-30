@@ -32,7 +32,9 @@ export const list = (id: string, r: Request) =>
     .where(eq(notifications.userId, id))
     .orderBy(desc(notifications.createdAt))
     .limit(20)
-    .offset(offset(r));
+    .offset(offset(r))
+    .prepare("notifications")
+    .execute();
 export async function read(id: string) {
   await db
     .update(notifications)
